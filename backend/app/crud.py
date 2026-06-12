@@ -346,3 +346,229 @@ def get_species_params_list() -> List[Dict]:
         }
         for k, v in SPECIES_BEF.items()
     ]
+
+
+def _calc_plot_carbon_for_period(
+    db: Session,
+    plot: models.Plot,
+    start_year: int,
+    end_year: int,
+) -> Tuple[float, float, float]:
+    growth_tuples = _plot_growth_tuples(db, plot)
+    yearly = calc_plot_carbon_series(
+        tree_species=plot.tree_species,
+        planting_year=plot.planting_year,
+        area_hectare=plot.area_hectare,
+        growth_records=growth_tuples,
+    )
+
+    if not yearly:
+        return 0.0, 0.0, 0.0
+
+    start_stock = 0.0
+    end_stock = 0.0
+
+    for y in yearly:
+        if y.year <= start_year:
+            start_stock = y.carbon_stock_t
+        if y.year <= end_year:
+            end_stock = y.carbon_stock_t
+        if y.year > end_year:
+            break
+
+    carbon_sink = end_stock - start_stock
+    return round(carbon_sink, 4), round(start_stock, 4), round(end_stock, 4)
+
+
+def _recalc_batch_totals(db: Session, batch: models.CarbonCertificationBatch):
+    memberships = db.query(models.BatchPlotMembership).filter(
+        models.BatchPlotMembership.batch_id == batch.id
+    ).all()
+
+    total_carbon_sink = sum(m.carbon_sink_t for m in memberships)
+    total_area = sum(m.area_hectare for m in memberships)
+    plot_count = len(memberships)
+
+    batch.total_carbon_sink_t = round(total_carbon_sink, 4)
+    batch.total_area_hectare = round(total_area, 4)
+    batch.plot_count = plot_count
+
+    db.add(batch)
+
+
+def get_batches(db: Session, skip: int = 0, limit: int = 100):
+    return db.query(models.CarbonCertificationBatch).order_by(
+        models.CarbonCertificationBatch.created_at.desc()
+    ).offset(skip).limit(limit).all()
+
+
+def get_batch(db: Session, batch_id: int):
+    return db.query(models.CarbonCertificationBatch).filter(
+        models.CarbonCertificationBatch.id == batch_id
+    ).first()
+
+
+def get_batch_by_code(db: Session, batch_code: str):
+    return db.query(models.CarbonCertificationBatch).filter(
+        models.CarbonCertificationBatch.batch_code == batch_code
+    ).first()
+
+
+def create_batch(db: Session, batch_data: schemas.CarbonCertificationBatchCreate):
+    db_batch = models.CarbonCertificationBatch(
+        batch_code=batch_data.batch_code,
+        batch_name=batch_data.batch_name,
+        start_year=batch_data.start_year,
+        end_year=batch_data.end_year,
+        description=batch_data.description,
+    )
+    db.add(db_batch)
+    db.flush()
+
+    if batch_data.plot_ids:
+        for plot_id in batch_data.plot_ids:
+            plot = get_plot(db, plot_id)
+            if not plot:
+                continue
+            carbon_sink, start_stock, end_stock = _calc_plot_carbon_for_period(
+                db, plot, batch_data.start_year, batch_data.end_year
+            )
+            membership = models.BatchPlotMembership(
+                batch_id=db_batch.id,
+                plot_id=plot_id,
+                carbon_sink_t=carbon_sink,
+                carbon_stock_start_t=start_stock,
+                carbon_stock_end_t=end_stock,
+                area_hectare=plot.area_hectare,
+            )
+            db.add(membership)
+
+    db.flush()
+    _recalc_batch_totals(db, db_batch)
+    db.commit()
+    db.refresh(db_batch)
+    return db_batch
+
+
+def update_batch(db: Session, batch_id: int, batch_update: schemas.CarbonCertificationBatchUpdate):
+    db_batch = get_batch(db, batch_id)
+    if not db_batch:
+        return None
+
+    update_data = batch_update.model_dump(exclude_unset=True)
+    start_year_changed = "start_year" in update_data
+    end_year_changed = "end_year" in update_data
+
+    for field, value in update_data.items():
+        setattr(db_batch, field, value)
+
+    if start_year_changed or end_year_changed:
+        memberships = db.query(models.BatchPlotMembership).filter(
+            models.BatchPlotMembership.batch_id == batch_id
+        ).all()
+        for m in memberships:
+            plot = get_plot(db, m.plot_id)
+            if plot:
+                carbon_sink, start_stock, end_stock = _calc_plot_carbon_for_period(
+                    db, plot, db_batch.start_year, db_batch.end_year
+                )
+                m.carbon_sink_t = carbon_sink
+                m.carbon_stock_start_t = start_stock
+                m.carbon_stock_end_t = end_stock
+                db.add(m)
+        _recalc_batch_totals(db, db_batch)
+
+    db.commit()
+    db.refresh(db_batch)
+    return db_batch
+
+
+def delete_batch(db: Session, batch_id: int):
+    db_batch = get_batch(db, batch_id)
+    if not db_batch:
+        return False
+    db.delete(db_batch)
+    db.commit()
+    return True
+
+
+def get_batch_memberships(db: Session, batch_id: int) -> List[Dict]:
+    memberships = db.query(models.BatchPlotMembership).filter(
+        models.BatchPlotMembership.batch_id == batch_id
+    ).all()
+
+    result = []
+    for m in memberships:
+        plot = get_plot(db, m.plot_id)
+        farm = get_farm(db, plot.farm_id) if plot else None
+        result.append({
+            "id": m.id,
+            "plot_id": m.plot_id,
+            "plot_code": plot.plot_code if plot else "",
+            "plot_name": plot.plot_name if plot else "",
+            "tree_species": plot.tree_species if plot else "",
+            "farm_name": farm.name if farm else "",
+            "area_hectare": m.area_hectare,
+            "planting_year": plot.planting_year if plot else 0,
+            "carbon_sink_t": m.carbon_sink_t,
+            "carbon_stock_start_t": m.carbon_stock_start_t,
+            "carbon_stock_end_t": m.carbon_stock_end_t,
+            "added_at": m.added_at,
+        })
+    return result
+
+
+def add_plots_to_batch(db: Session, batch_id: int, plot_ids: List[int]):
+    db_batch = get_batch(db, batch_id)
+    if not db_batch:
+        return None
+
+    existing_plot_ids = {
+        m.plot_id for m in db.query(models.BatchPlotMembership).filter(
+            models.BatchPlotMembership.batch_id == batch_id
+        ).all()
+    }
+
+    added_count = 0
+    for plot_id in plot_ids:
+        if plot_id in existing_plot_ids:
+            continue
+        plot = get_plot(db, plot_id)
+        if not plot:
+            continue
+        carbon_sink, start_stock, end_stock = _calc_plot_carbon_for_period(
+            db, plot, db_batch.start_year, db_batch.end_year
+        )
+        membership = models.BatchPlotMembership(
+            batch_id=batch_id,
+            plot_id=plot_id,
+            carbon_sink_t=carbon_sink,
+            carbon_stock_start_t=start_stock,
+            carbon_stock_end_t=end_stock,
+            area_hectare=plot.area_hectare,
+        )
+        db.add(membership)
+        added_count += 1
+
+    db.flush()
+    _recalc_batch_totals(db, db_batch)
+    db.commit()
+    db.refresh(db_batch)
+    return db_batch, added_count
+
+
+def remove_plots_from_batch(db: Session, batch_id: int, plot_ids: List[int]):
+    db_batch = get_batch(db, batch_id)
+    if not db_batch:
+        return None
+
+    removed = db.query(models.BatchPlotMembership).filter(
+        models.BatchPlotMembership.batch_id == batch_id,
+        models.BatchPlotMembership.plot_id.in_(plot_ids),
+    ).delete(synchronize_session=False)
+
+    db.flush()
+    _recalc_batch_totals(db, db_batch)
+    db.commit()
+    db.refresh(db_batch)
+    return db_batch, removed

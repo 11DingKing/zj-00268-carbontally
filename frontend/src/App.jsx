@@ -6,6 +6,8 @@ import Stewardship from "./pages/Stewardship.jsx";
 import Researchers from "./pages/Researchers.jsx";
 import Summary from "./pages/Summary.jsx";
 import DataEntry from "./pages/DataEntry.jsx";
+import Batches from "./pages/Batches.jsx";
+import BatchDetail from "./pages/BatchDetail.jsx";
 
 function NavItem({ to, children, icon }) {
   return (
@@ -52,6 +54,9 @@ export default function App() {
           <NavItem to="/summary" icon="📊">
             汇总统计
           </NavItem>
+          <NavItem to="/batches" icon="📦">
+            核证批次
+          </NavItem>
           <NavItem to="/stewardship" icon="🤝">
             守护者台账
           </NavItem>
@@ -79,6 +84,8 @@ export default function App() {
             <Route path="/plots" element={<Plots />} />
             <Route path="/plots/:id" element={<PlotDetail />} />
             <Route path="/summary" element={<Summary />} />
+            <Route path="/batches" element={<Batches />} />
+            <Route path="/batches/:id" element={<BatchDetail />} />
             <Route path="/stewardship" element={<Stewardship />} />
             <Route path="/researchers" element={<Researchers />} />
             <Route path="/data-entry" element={<DataEntry />} />

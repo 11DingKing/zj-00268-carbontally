@@ -1,6 +1,6 @@
-from sqlalchemy import create_engine, Column, Integer, String, Float, Date, ForeignKey, Text
+from sqlalchemy import create_engine, Column, Integer, String, Float, Date, ForeignKey, Text, DateTime
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
-from datetime import date
+from datetime import date, datetime
 
 SQLALCHEMY_DATABASE_URL = "sqlite:///./carbon_forest.db"
 
@@ -44,6 +44,7 @@ class Plot(Base):
     farm = relationship("ForestFarm", back_populates="plots")
     growth_records = relationship("GrowthRecord", back_populates="plot", cascade="all, delete-orphan", order_by="GrowthRecord.record_year")
     stewardships = relationship("StewardshipRecord", back_populates="plot", cascade="all, delete-orphan")
+    batch_memberships = relationship("BatchPlotMembership", back_populates="plot", cascade="all, delete-orphan")
 
 
 class GrowthRecord(Base):
@@ -99,6 +100,40 @@ class StewardshipRecord(Base):
 
     plot = relationship("Plot", back_populates="stewardships")
     researcher = relationship("Researcher", back_populates="stewardships")
+
+
+class CarbonCertificationBatch(Base):
+    __tablename__ = "carbon_certification_batches"
+
+    id = Column(Integer, primary_key=True, index=True)
+    batch_code = Column(String(100), unique=True, nullable=False, index=True)
+    batch_name = Column(String(200), nullable=False)
+    start_year = Column(Integer, nullable=False)
+    end_year = Column(Integer, nullable=False)
+    description = Column(Text)
+    total_carbon_sink_t = Column(Float, default=0.0)
+    total_area_hectare = Column(Float, default=0.0)
+    plot_count = Column(Integer, default=0)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    memberships = relationship("BatchPlotMembership", back_populates="batch", cascade="all, delete-orphan")
+
+
+class BatchPlotMembership(Base):
+    __tablename__ = "batch_plot_memberships"
+
+    id = Column(Integer, primary_key=True, index=True)
+    batch_id = Column(Integer, ForeignKey("carbon_certification_batches.id"), nullable=False, index=True)
+    plot_id = Column(Integer, ForeignKey("plots.id"), nullable=False, index=True)
+    carbon_sink_t = Column(Float, default=0.0)
+    carbon_stock_start_t = Column(Float, default=0.0)
+    carbon_stock_end_t = Column(Float, default=0.0)
+    area_hectare = Column(Float, default=0.0)
+    added_at = Column(DateTime, default=datetime.utcnow)
+
+    batch = relationship("CarbonCertificationBatch", back_populates="memberships")
+    plot = relationship("Plot", back_populates="batch_memberships")
 
 
 def get_db():

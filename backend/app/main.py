@@ -218,3 +218,82 @@ def get_steward_timeline(plot_id: int, db: Session = Depends(get_db)):
 @app.get("/species-params", response_model=List[schemas.CarbonSpeciesParams])
 def list_species_params():
     return crud.get_species_params_list()
+
+
+@app.get("/batches", response_model=List[schemas.CarbonCertificationBatch])
+def list_batches(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+    return crud.get_batches(db, skip=skip, limit=limit)
+
+
+@app.get("/batches/{batch_id}", response_model=schemas.CarbonCertificationBatchDetail)
+def get_batch(batch_id: int, db: Session = Depends(get_db)):
+    batch = crud.get_batch(db, batch_id)
+    if not batch:
+        raise HTTPException(status_code=404, detail="批次不存在")
+    memberships = crud.get_batch_memberships(db, batch_id)
+    return {
+        "id": batch.id,
+        "batch_code": batch.batch_code,
+        "batch_name": batch.batch_name,
+        "start_year": batch.start_year,
+        "end_year": batch.end_year,
+        "description": batch.description,
+        "total_carbon_sink_t": batch.total_carbon_sink_t,
+        "total_area_hectare": batch.total_area_hectare,
+        "plot_count": batch.plot_count,
+        "created_at": batch.created_at,
+        "updated_at": batch.updated_at,
+        "memberships": memberships,
+    }
+
+
+@app.post("/batches", response_model=schemas.CarbonCertificationBatch)
+def create_batch(batch: schemas.CarbonCertificationBatchCreate, db: Session = Depends(get_db)):
+    existing = crud.get_batch_by_code(db, batch.batch_code)
+    if existing:
+        raise HTTPException(status_code=400, detail="批次编号已存在")
+    if batch.start_year >= batch.end_year:
+        raise HTTPException(status_code=400, detail="开始年份必须小于结束年份")
+    return crud.create_batch(db, batch)
+
+
+@app.put("/batches/{batch_id}", response_model=schemas.CarbonCertificationBatch)
+def update_batch(batch_id: int, batch_update: schemas.CarbonCertificationBatchUpdate, db: Session = Depends(get_db)):
+    updated = crud.update_batch(db, batch_id, batch_update)
+    if not updated:
+        raise HTTPException(status_code=404, detail="批次不存在")
+    return updated
+
+
+@app.delete("/batches/{batch_id}")
+def delete_batch(batch_id: int, db: Session = Depends(get_db)):
+    ok = crud.delete_batch(db, batch_id)
+    if not ok:
+        raise HTTPException(status_code=404, detail="批次不存在")
+    return {"status": "ok"}
+
+
+@app.get("/batches/{batch_id}/memberships")
+def list_batch_memberships(batch_id: int, db: Session = Depends(get_db)):
+    batch = crud.get_batch(db, batch_id)
+    if not batch:
+        raise HTTPException(status_code=404, detail="批次不存在")
+    return crud.get_batch_memberships(db, batch_id)
+
+
+@app.post("/batches/{batch_id}/plots")
+def add_plots_to_batch(batch_id: int, data: schemas.AddPlotsToBatch, db: Session = Depends(get_db)):
+    result = crud.add_plots_to_batch(db, batch_id, data.plot_ids)
+    if not result:
+        raise HTTPException(status_code=404, detail="批次不存在")
+    batch, added_count = result
+    return {"status": "ok", "added_count": added_count, "batch": batch}
+
+
+@app.delete("/batches/{batch_id}/plots")
+def remove_plots_from_batch(batch_id: int, data: schemas.RemovePlotsFromBatch, db: Session = Depends(get_db)):
+    result = crud.remove_plots_from_batch(db, batch_id, data.plot_ids)
+    if not result:
+        raise HTTPException(status_code=404, detail="批次不存在")
+    batch, removed_count = result
+    return {"status": "ok", "removed_count": removed_count, "batch": batch}

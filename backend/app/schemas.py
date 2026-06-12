@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from typing import List, Optional, Dict
-from datetime import date
+from datetime import date, datetime
 
 
 class ForestFarmBase(BaseModel):
@@ -216,3 +216,72 @@ class CarbonSpeciesParams(BaseModel):
     bef: float
     carbon_fraction: float
     root_to_shoot: float
+
+
+class BatchPlotMembershipBase(BaseModel):
+    plot_id: int
+
+
+class BatchPlotMembershipCreate(BatchPlotMembershipBase):
+    pass
+
+
+class BatchPlotMembershipDetail(BaseModel):
+    id: int
+    plot_id: int
+    plot_code: str
+    plot_name: str
+    tree_species: str
+    farm_name: str
+    area_hectare: float
+    planting_year: int
+    carbon_sink_t: float
+    carbon_stock_start_t: float
+    carbon_stock_end_t: float
+    added_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class CarbonCertificationBatchBase(BaseModel):
+    batch_code: str
+    batch_name: str
+    start_year: int
+    end_year: int
+    description: Optional[str] = None
+
+
+class CarbonCertificationBatchCreate(CarbonCertificationBatchBase):
+    plot_ids: Optional[List[int]] = None
+
+
+class CarbonCertificationBatchUpdate(BaseModel):
+    batch_name: Optional[str] = None
+    start_year: Optional[int] = None
+    end_year: Optional[int] = None
+    description: Optional[str] = None
+
+
+class CarbonCertificationBatch(CarbonCertificationBatchBase):
+    id: int
+    total_carbon_sink_t: float
+    total_area_hectare: float
+    plot_count: int
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class CarbonCertificationBatchDetail(CarbonCertificationBatch):
+    memberships: List[BatchPlotMembershipDetail] = []
+
+
+class AddPlotsToBatch(BaseModel):
+    plot_ids: List[int]
+
+
+class RemovePlotsFromBatch(BaseModel):
+    plot_ids: List[int]
