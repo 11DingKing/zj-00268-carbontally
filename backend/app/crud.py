@@ -7,6 +7,7 @@ from .carbon_calc import (
     PlotCarbonSummary,
     SPECIES_BEF,
     get_species_params,
+    get_data_quality_summary,
 )
 from .carbon_calc import YearlyCarbonResult
 
@@ -197,6 +198,7 @@ def calc_plot_carbon(db: Session, plot_id: int) -> Optional[Dict]:
         area_hectare=plot.area_hectare,
         growth_records=growth_tuples,
     )
+    quality_summary = get_data_quality_summary(yearly)
 
     if not yearly:
         return {
@@ -212,6 +214,7 @@ def calc_plot_carbon(db: Session, plot_id: int) -> Optional[Dict]:
             "total_carbon_sink_t": 0.0,
             "avg_annual_sink_t": 0.0,
             "yearly_results": [],
+            "data_quality": quality_summary,
         }
 
     latest = yearly[-1]
@@ -232,6 +235,7 @@ def calc_plot_carbon(db: Session, plot_id: int) -> Optional[Dict]:
         "total_carbon_sink_t": round(total_sink, 4),
         "avg_annual_sink_t": round(avg_sink, 4),
         "yearly_results": [y.__dict__ for y in yearly],
+        "data_quality": quality_summary,
     }
 
 

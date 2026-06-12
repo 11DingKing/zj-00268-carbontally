@@ -153,6 +153,17 @@ class StewardshipWithDetails(StewardshipRecord):
     plot: Plot
 
 
+class DataQualitySummary(BaseModel):
+    total_years: int
+    measured_years: int
+    interpolated_years: int
+    corrected_years: int
+    extrapolated_years: int
+    has_missing_data: bool
+    has_anomalies: bool
+    data_completeness: float
+
+
 class YearlyCarbonItem(BaseModel):
     year: int
     volume_m3: float
@@ -163,6 +174,7 @@ class YearlyCarbonItem(BaseModel):
     carbon_stock_per_ha_t: float
     carbon_sink_per_ha_t: float
     stand_age: int
+    data_quality: str = "measured"
 
 
 class PlotCarbonDetail(BaseModel):
@@ -178,6 +190,7 @@ class PlotCarbonDetail(BaseModel):
     total_carbon_sink_t: float
     avg_annual_sink_t: float
     yearly_results: List[YearlyCarbonItem]
+    data_quality: DataQualitySummary
 
 
 class FarmSummaryItem(BaseModel):

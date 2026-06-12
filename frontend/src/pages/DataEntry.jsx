@@ -576,45 +576,86 @@ export default function DataEntry() {
 
           <div className="space-y-6">
             {showPreview && previewCarbon ? (
-              <div className="bg-white rounded-2xl p-6 shadow-card border border-emerald-200 sticky top-5">
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="text-xl">🔄</span>
-                  <h3 className="text-lg font-bold text-forest-900">
-                    自动重算结果
-                  </h3>
+              <div className="space-y-4 sticky top-5">
+                {previewCarbon.data_quality &&
+                  (previewCarbon.data_quality.has_missing_data ||
+                    previewCarbon.data_quality.has_anomalies) && (
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-lg">⚠️</span>
+                        <span className="font-semibold text-amber-800 text-sm">
+                          数据质量提示
+                        </span>
+                      </div>
+                      <div className="text-xs text-amber-700 space-y-1">
+                        {previewCarbon.data_quality.has_missing_data && (
+                          <div>
+                            存在{" "}
+                            <b>
+                              {previewCarbon.data_quality.interpolated_years}
+                            </b>{" "}
+                            年缺失数据，已插值补全
+                          </div>
+                        )}
+                        {previewCarbon.data_quality.has_anomalies && (
+                          <div>
+                            检测到{" "}
+                            <b>{previewCarbon.data_quality.corrected_years}</b>{" "}
+                            年异常数据，已自动修正
+                          </div>
+                        )}
+                        <div className="text-amber-600 pt-1">
+                          数据完整度：{" "}
+                          <b>
+                            {(
+                              previewCarbon.data_quality.data_completeness * 100
+                            ).toFixed(0)}
+                            %
+                          </b>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                <div className="bg-white rounded-2xl p-6 shadow-card border border-emerald-200">
+                  <div className="flex items-center gap-2 mb-4">
+                    <span className="text-xl">🔄</span>
+                    <h3 className="text-lg font-bold text-forest-900">
+                      自动重算结果
+                    </h3>
+                  </div>
+                  <div className="space-y-3 mb-5">
+                    <Metric
+                      label="更新后碳储量"
+                      value={previewCarbon.total_carbon_stock_t}
+                      unit="tC"
+                      color="emerald"
+                    />
+                    <Metric
+                      label="累计碳增汇"
+                      value={previewCarbon.total_carbon_sink_t}
+                      unit="tC"
+                      color="forest"
+                    />
+                    <Metric
+                      label="年均碳增汇"
+                      value={previewCarbon.avg_annual_sink_t}
+                      unit="tC/年"
+                      color="lime"
+                    />
+                    <Metric
+                      label="活立木蓄积"
+                      value={previewCarbon.total_stand_volume_m3}
+                      unit="m³"
+                      color="wood"
+                    />
+                  </div>
+                  <Link
+                    to={`/plots/${previewCarbon.plot_id}`}
+                    className="block text-center w-full py-2.5 rounded-lg bg-forest-600 text-white font-medium hover:bg-forest-700 shadow"
+                  >
+                    查看完整趋势图表 →
+                  </Link>
                 </div>
-                <div className="space-y-3 mb-5">
-                  <Metric
-                    label="更新后碳储量"
-                    value={previewCarbon.total_carbon_stock_t}
-                    unit="tC"
-                    color="emerald"
-                  />
-                  <Metric
-                    label="累计碳增汇"
-                    value={previewCarbon.total_carbon_sink_t}
-                    unit="tC"
-                    color="forest"
-                  />
-                  <Metric
-                    label="年均碳增汇"
-                    value={previewCarbon.avg_annual_sink_t}
-                    unit="tC/年"
-                    color="lime"
-                  />
-                  <Metric
-                    label="活立木蓄积"
-                    value={previewCarbon.total_stand_volume_m3}
-                    unit="m³"
-                    color="wood"
-                  />
-                </div>
-                <Link
-                  to={`/plots/${previewCarbon.plot_id}`}
-                  className="block text-center w-full py-2.5 rounded-lg bg-forest-600 text-white font-medium hover:bg-forest-700 shadow"
-                >
-                  查看完整趋势图表 →
-                </Link>
               </div>
             ) : (
               <div className="bg-gradient-to-br from-forest-50 to-emerald-50 rounded-2xl p-6 border border-forest-100">

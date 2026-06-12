@@ -70,6 +70,7 @@ export default function PlotDetail() {
   const yearly = carbon?.yearly_results || [];
   const years = yearly.map((y) => y.year);
   const standAge = new Date().getFullYear() - plot.planting_year;
+  const dataQuality = carbon?.data_quality || null;
 
   const stockData = {
     labels: years,
@@ -81,9 +82,26 @@ export default function PlotDetail() {
         backgroundColor: chartColors.stock.bg,
         tension: 0.35,
         fill: true,
-        pointRadius: 4,
+        pointRadius: yearly.map((y) => (y.data_quality === "measured" ? 4 : 6)),
         pointHoverRadius: 6,
+        pointStyle: yearly.map((y) =>
+          y.data_quality === "measured"
+            ? "circle"
+            : y.data_quality === "corrected"
+              ? "triangle"
+              : "rectRot",
+        ),
+        pointBackgroundColor: yearly.map((y) =>
+          y.data_quality === "measured"
+            ? chartColors.stock.border
+            : y.data_quality === "corrected"
+              ? "#e6a23c"
+              : "#909399",
+        ),
+        pointBorderColor: "#fff",
+        pointBorderWidth: 2,
         borderWidth: 2.5,
+        spanGaps: false,
       },
       {
         label: "活立木蓄积 (m³)",
@@ -92,9 +110,26 @@ export default function PlotDetail() {
         backgroundColor: chartColors.volume.bg,
         tension: 0.35,
         fill: true,
-        pointRadius: 3,
+        pointRadius: yearly.map((y) => (y.data_quality === "measured" ? 3 : 5)),
+        pointStyle: yearly.map((y) =>
+          y.data_quality === "measured"
+            ? "circle"
+            : y.data_quality === "corrected"
+              ? "triangle"
+              : "rectRot",
+        ),
+        pointBackgroundColor: yearly.map((y) =>
+          y.data_quality === "measured"
+            ? chartColors.volume.border
+            : y.data_quality === "corrected"
+              ? "#e6a23c"
+              : "#909399",
+        ),
+        pointBorderColor: "#fff",
+        pointBorderWidth: 2,
         borderWidth: 2,
         yAxisID: "y1",
+        spanGaps: false,
       },
     ],
   };
@@ -105,8 +140,20 @@ export default function PlotDetail() {
       {
         label: "碳增汇 (tC/年)",
         data: yearly.map((y) => y.carbon_sink_t),
-        backgroundColor: chartColors.sink.bg,
-        borderColor: chartColors.sink.border,
+        backgroundColor: yearly.map((y) =>
+          y.data_quality === "measured"
+            ? chartColors.sink.bg
+            : y.data_quality === "corrected"
+              ? "rgba(230, 162, 60, 0.7)"
+              : "rgba(144, 147, 153, 0.7)",
+        ),
+        borderColor: yearly.map((y) =>
+          y.data_quality === "measured"
+            ? chartColors.sink.border
+            : y.data_quality === "corrected"
+              ? "#e6a23c"
+              : "#909399",
+        ),
         borderWidth: 1.5,
         borderRadius: 6,
         borderSkipped: false,
@@ -265,11 +312,21 @@ export default function PlotDetail() {
         />
       </div>
 
+      {dataQuality &&
+        (dataQuality.has_missing_data || dataQuality.has_anomalies) && (
+          <div className="mb-6">
+            <DataQualityAlert quality={dataQuality} />
+          </div>
+        )}
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <div className="bg-white rounded-2xl p-6 shadow-card border border-forest-50">
-          <h3 className="text-lg font-bold text-forest-900 mb-4">
-            📈 碳储量与蓄积量变化
-          </h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-bold text-forest-900">
+              📈 碳储量与蓄积量变化
+            </h3>
+            <DataLegend />
+          </div>
           <div className="h-[340px]">
             {yearly.length > 0 ? (
               <Line data={stockData} options={stockOptions} />
@@ -279,9 +336,10 @@ export default function PlotDetail() {
           </div>
         </div>
         <div className="bg-white rounded-2xl p-6 shadow-card border border-forest-50">
-          <h3 className="text-lg font-bold text-forest-900 mb-4">
-            ⬆️ 逐年碳增汇
-          </h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-bold text-forest-900">⬆️ 逐年碳增汇</h3>
+            <DataLegend />
+          </div>
           <div className="h-[340px]">
             {yearly.length > 0 ? (
               <Bar data={sinkData} options={commonOptions} />
@@ -314,10 +372,33 @@ export default function PlotDetail() {
                 {yearly.map((y) => (
                   <tr
                     key={y.year}
-                    className="border-b border-forest-50 hover:bg-forest-50/40"
+                    className={`border-b border-forest-50 hover:bg-forest-50/40 ${
+                      y.data_quality === "corrected"
+                        ? "bg-amber-50/30"
+                        : y.data_quality === "interpolated"
+                          ? "bg-gray-50/30"
+                          : ""
+                    }`}
                   >
-                    <td className="py-3 px-3 font-semibold text-forest-800">
-                      {y.year}
+                    <td className="py-3 px-3">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-forest-800">
+                          {y.year}
+                        </span>
+                        {y.data_quality !== "measured" && (
+                          <span
+                            className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
+                              y.data_quality === "corrected"
+                                ? "bg-amber-100 text-amber-700"
+                                : "bg-gray-100 text-gray-600"
+                            }`}
+                          >
+                            {y.data_quality === "corrected"
+                              ? "异常修正"
+                              : "插值补全"}
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="py-3 px-3 text-right text-forest-600">
                       {y.stand_age}
@@ -438,6 +519,72 @@ function EmptyChart() {
   return (
     <div className="h-full flex items-center justify-center text-sm text-forest-400">
       暂无长势数据，无法绘制图表
+    </div>
+  );
+}
+
+function DataQualityAlert({ quality }) {
+  const completeness = (quality.data_completeness * 100).toFixed(0);
+  return (
+    <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-5">
+      <div className="flex items-start gap-4">
+        <div className="text-3xl">⚠️</div>
+        <div className="flex-1">
+          <div className="font-bold text-amber-800 mb-2">数据质量提示</div>
+          <div className="text-sm text-amber-700 space-y-1.5">
+            {quality.has_missing_data && (
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-gray-400 shrink-0" />
+                <span>
+                  存在 <b>{quality.interpolated_years}</b>{" "}
+                  年缺失数据，已通过线性插值补全
+                </span>
+              </div>
+            )}
+            {quality.has_anomalies && (
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                <span>
+                  检测到 <b>{quality.corrected_years}</b>{" "}
+                  年异常数据（蓄积量异常下降），已自动修正
+                </span>
+              </div>
+            )}
+            <div className="flex items-center gap-2 pt-1 border-t border-amber-200/50 mt-2">
+              <span className="text-amber-600">数据完整度：</span>
+              <div className="flex-1 max-w-[180px] h-2 bg-amber-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-amber-500 rounded-full transition-all"
+                  style={{ width: `${completeness}%` }}
+                />
+              </div>
+              <span className="font-bold text-amber-800">{completeness}%</span>
+            </div>
+          </div>
+          <div className="text-xs text-amber-600 mt-3">
+            💡 建议：及时补全缺失年份的实地调查数据，以获得更准确的碳汇核算结果
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DataLegend() {
+  return (
+    <div className="flex items-center gap-3 text-[11px] text-forest-600">
+      <div className="flex items-center gap-1.5">
+        <span className="w-2.5 h-2.5 rounded-full bg-forest-700 border border-white shadow-sm" />
+        <span>实测</span>
+      </div>
+      <div className="flex items-center gap-1.5">
+        <span className="w-0 h-0 border-l-[5px] border-r-[5px] border-b-[8px] border-l-transparent border-r-transparent border-b-amber-500" />
+        <span>修正</span>
+      </div>
+      <div className="flex items-center gap-1.5">
+        <span className="w-2.5 h-2.5 rotate-45 bg-gray-400 border border-white shadow-sm" />
+        <span>插值</span>
+      </div>
     </div>
   );
 }
