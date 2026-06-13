@@ -434,12 +434,12 @@ def init_seed_data(db: Session):
             plot_id=plot_codes["QY-E-345"],
             researcher_id=name_to_id["陈晓苗"],
             start_year=2012,
-            end_year=None,
+            end_year=2019,
             role="设计主持/长期监测负责人",
             breeding_work="按2:1:1行带比例配置杉木、木荷、枫香，筛选最优混交模式。",
             management_work="设置30个长期固定监测样地，每5年复查一次。",
-            key_achievements="2025年：与纯林相比，混交林碳储量高23%，生态服务价值高38%。",
-            handover_notes=None,
+            key_achievements="2019年：与纯林相比，混交林碳储量高23%，生态服务价值高38%。",
+            handover_notes="交棒赵新生同志，利用遥感技术开展全林冠层动态监测。",
         ),
         models.StewardshipRecord(
             plot_id=plot_codes["QY-E-345"],
@@ -570,12 +570,12 @@ def init_seed_data(db: Session):
             plot_id=plot_codes["CZ-AS-112"],
             researcher_id=name_to_id["陈晓苗"],
             start_year=2021,
-            end_year=None,
+            end_year=2021,
             role="项目主持人",
             breeding_work="引进厚荚相思、卷荚相思、黑木相思共20个无性系。",
             management_work="开展无性系对比试验，施肥与密度试验。",
             key_achievements="2年生相思树平均树高8.5m，胸径7.2cm，长势超过预期。",
-            handover_notes=None,
+            handover_notes="交棒叶青云同志，继续深化无性系评价与育种值预测。",
         ),
         models.StewardshipRecord(
             plot_id=plot_codes["CZ-AS-112"],
@@ -590,4 +590,11 @@ def init_seed_data(db: Session):
         ),
     ]
     db.add_all(stewardships)
+    db.flush()
+
+    from .crud import _normalize_stewardship_years
+    all_plot_ids = [p.id for p in plots]
+    for pid in all_plot_ids:
+        _normalize_stewardship_years(db, pid)
+
     db.commit()

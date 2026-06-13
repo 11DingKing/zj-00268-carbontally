@@ -151,9 +151,41 @@ def get_stewardships(db: Session, plot_id: Optional[int] = None, researcher_id: 
     return q.order_by(models.StewardshipRecord.start_year).all()
 
 
+def _normalize_stewardship_years(db: Session, plot_id: int, exclude_id: Optional[int] = None):
+    records = db.query(models.StewardshipRecord).filter(
+        models.StewardshipRecord.plot_id == plot_id
+    )
+    if exclude_id:
+        records = records.filter(models.StewardshipRecord.id != exclude_id)
+    records = records.order_by(models.StewardshipRecord.start_year).all()
+
+    if len(records) < 2:
+        return
+
+    for i in range(len(records) - 1):
+        current = records[i]
+        next_rec = records[i + 1]
+        expected_end = next_rec.start_year - 1
+        if current.end_year != expected_end:
+            current.end_year = expected_end
+            db.add(current)
+
+
 def create_stewardship(db: Session, sr: schemas.StewardshipRecordCreate):
-    db_sr = models.StewardshipRecord(**sr.model_dump())
+    db_sr = models.StewardshipRecord(
+        plot_id=sr.plot_id,
+        researcher_id=sr.researcher_id,
+        start_year=sr.start_year,
+        end_year=sr.end_year,
+        role=sr.role,
+        breeding_work=sr.breeding_work,
+        management_work=sr.management_work,
+        key_achievements=sr.key_achievements,
+        handover_notes=sr.handover_notes,
+    )
     db.add(db_sr)
+    db.flush()
+    _normalize_stewardship_years(db, sr.plot_id)
     db.commit()
     db.refresh(db_sr)
     return db_sr
@@ -163,8 +195,17 @@ def update_stewardship(db: Session, sr_id: int, sr: schemas.StewardshipRecordUpd
     db_sr = db.query(models.StewardshipRecord).filter(models.StewardshipRecord.id == sr_id).first()
     if not db_sr:
         return None
-    for field, value in sr.model_dump(exclude_unset=True).items():
+    update_data = sr.model_dump(exclude_unset=True)
+    year_changed = "start_year" in update_data or "end_year" in update_data
+    plot_id = db_sr.plot_id
+
+    for field, value in update_data.items():
         setattr(db_sr, field, value)
+
+    if year_changed:
+        db.flush()
+        _normalize_stewardship_years(db, plot_id)
+
     db.commit()
     db.refresh(db_sr)
     return db_sr
@@ -173,7 +214,10 @@ def update_stewardship(db: Session, sr_id: int, sr: schemas.StewardshipRecordUpd
 def delete_stewardship(db: Session, sr_id: int):
     db_sr = db.query(models.StewardshipRecord).filter(models.StewardshipRecord.id == sr_id).first()
     if db_sr:
+        plot_id = db_sr.plot_id
         db.delete(db_sr)
+        db.flush()
+        _normalize_stewardship_years(db, plot_id)
         db.commit()
         return True
     return False
@@ -309,9 +353,24 @@ def get_plot_steward_timeline(db: Session, plot_id: int) -> Optional[Dict]:
     farm = get_farm(db, plot.farm_id)
     stewardships = get_stewardships(db, plot_id=plot_id)
     stewards_details = []
-    for sr in stewardships:
+    for idx, sr in enumerate(stewardships):
         researcher = get_researcher(db, sr.researcher_id)
         if researcher:
+            handover_status = "contiguous"
+            gap_years = 0
+            if idx > 0:
+                prev = stewards_details[-1]
+                prev_end = prev["end_year"]
+                if prev_end is not None:
+                    gap_years = sr.start_year - prev_end - 1
+                    if gap_years > 0:
+                        handover_status = "gap"
+                    elif gap_years < 0:
+                        handover_status = "overlap"
+                    else:
+                        handover_status = "contiguous"
+                else:
+                    handover_status = "contiguous"
             stewards_details.append({
                 "stewardship_id": sr.id,
                 "researcher_id": researcher.id,
@@ -319,6 +378,7 @@ def get_plot_steward_timeline(db: Session, plot_id: int) -> Optional[Dict]:
                 "title": researcher.title,
                 "institution": researcher.institution,
                 "avatar_color": researcher.avatar_color,
+                "join_year": researcher.join_year,
                 "start_year": sr.start_year,
                 "end_year": sr.end_year,
                 "role": sr.role,
@@ -326,6 +386,9 @@ def get_plot_steward_timeline(db: Session, plot_id: int) -> Optional[Dict]:
                 "management_work": sr.management_work,
                 "key_achievements": sr.key_achievements,
                 "handover_notes": sr.handover_notes,
+                "generation_index": idx + 1,
+                "handover_status": handover_status,
+                "gap_years": max(gap_years, 0),
             })
     return {
         "plot_id": plot.id,

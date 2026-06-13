@@ -30,6 +30,11 @@ def on_startup():
     db = next(get_db())
     try:
         init_seed_data(db)
+        from .crud import _normalize_stewardship_years
+        all_plots = crud.get_plots(db, limit=10000)
+        for p in all_plots:
+            _normalize_stewardship_years(db, p.id)
+        db.commit()
     finally:
         db.close()
 
@@ -188,6 +193,14 @@ def list_stewardships(
 
 @app.post("/stewardships", response_model=schemas.StewardshipRecord)
 def create_stewardship(sr: schemas.StewardshipRecordCreate, db: Session = Depends(get_db)):
+    plot = crud.get_plot(db, sr.plot_id)
+    if not plot:
+        raise HTTPException(status_code=404, detail="地块不存在")
+    researcher = crud.get_researcher(db, sr.researcher_id)
+    if not researcher:
+        raise HTTPException(status_code=404, detail="科研人员不存在")
+    if sr.end_year is not None and sr.start_year > sr.end_year:
+        raise HTTPException(status_code=400, detail="开始年份不能大于结束年份")
     return crud.create_stewardship(db, sr)
 
 
