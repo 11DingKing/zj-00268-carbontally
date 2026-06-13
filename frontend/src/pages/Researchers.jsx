@@ -4,14 +4,10 @@ import { Link } from "react-router-dom";
 
 function generationOf(joinYear) {
   if (!joinYear) return { name: "未知", color: "bg-gray-100 text-gray-600" };
-  if (joinYear < 1965)
-    return { name: "第一代 · 拓荒", color: "bg-amber-100 text-amber-800" };
-  if (joinYear < 1985)
-    return { name: "第二代 · 守绿", color: "bg-green-100 text-green-800" };
-  if (joinYear < 2005)
-    return { name: "第三代 · 兴林", color: "bg-forest-100 text-forest-800" };
-  if (joinYear < 2020)
-    return { name: "第四代 · 智慧", color: "bg-emerald-100 text-emerald-800" };
+  if (joinYear < 1965) return { name: "第一代 · 拓荒", color: "bg-amber-100 text-amber-800" };
+  if (joinYear < 1985) return { name: "第二代 · 守绿", color: "bg-green-100 text-green-800" };
+  if (joinYear < 2005) return { name: "第三代 · 兴林", color: "bg-forest-100 text-forest-800" };
+  if (joinYear < 2020) return { name: "第四代 · 智慧", color: "bg-emerald-100 text-emerald-800" };
   return { name: "第五代 · 青年", color: "bg-lime-100 text-lime-800" };
 }
 
@@ -22,11 +18,7 @@ export default function Researchers() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([
-      api.get("/researchers"),
-      api.get("/plots"),
-      api.get("/stewardships"),
-    ])
+    Promise.all([api.get("/researchers"), api.get("/plots"), api.get("/stewardships")])
       .then(([r, p, s]) => {
         setResearchers(r.data);
         setPlotsMap(Object.fromEntries(p.data.map((x) => [x.id, x])));
@@ -43,18 +35,14 @@ export default function Researchers() {
       .sort((a, b) => a.start_year - b.start_year);
   };
 
-  if (loading)
-    return <div className="py-20 text-center text-forest-500">加载中...</div>;
+  if (loading) return <div className="py-20 text-center text-forest-500">加载中...</div>;
 
   return (
     <div>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-forest-900 mb-2">
-          科研人员 · 守绿人
-        </h1>
+        <h1 className="text-3xl font-bold text-forest-900 mb-2">科研人员 · 守绿人</h1>
         <p className="text-forest-600">
-          共 {researchers.length}{" "}
-          位科研工作者，覆盖从建国初期到新世纪的五代务林人。
+          共 {researchers.length} 位科研工作者，覆盖从建国初期到新世纪的五代务林人。
         </p>
       </div>
 
@@ -81,23 +69,15 @@ export default function Researchers() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                      <h2 className="text-xl font-bold text-forest-900">
-                        {r.name}
-                      </h2>
-                      <span className={`generation-badge ${gen.color}`}>
-                        {gen.name}
-                      </span>
+                      <h2 className="text-xl font-bold text-forest-900">{r.name}</h2>
+                      <span className={`generation-badge ${gen.color}`}>{gen.name}</span>
                     </div>
-                    <div className="text-sm text-forest-700 font-medium mb-1.5">
-                      {r.title}
-                    </div>
+                    <div className="text-sm text-forest-700 font-medium mb-1.5">{r.title}</div>
                     <div className="text-xs text-forest-500 space-y-0.5">
                       <div>🏛️ {r.institution}</div>
                       <div>🔬 专长：{r.specialty}</div>
                       <div>
-                        {r.birth_year && (
-                          <span className="mr-3">🎂 {r.birth_year}年生</span>
-                        )}
+                        {r.birth_year && <span className="mr-3">🎂 {r.birth_year}年生</span>}
                         {r.join_year && <span>🌲 {r.join_year}年入山</span>}
                       </div>
                     </div>
@@ -106,7 +86,7 @@ export default function Researchers() {
 
                 {r.bio && (
                   <p className="mt-4 p-4 bg-gradient-to-br from-forest-50/60 to-wood-50/40 rounded-xl text-sm text-forest-800 leading-relaxed border border-forest-100/70">
-                    "{r.bio}"
+                    &ldquo;{r.bio}&rdquo;
                   </p>
                 )}
 
@@ -122,9 +102,7 @@ export default function Researchers() {
 
               {stints.length > 0 && (
                 <div className="border-t border-forest-50 bg-forest-50/30 p-5">
-                  <div className="text-xs font-semibold text-forest-700 mb-3">
-                    🗂️ 守绿履历
-                  </div>
+                  <div className="text-xs font-semibold text-forest-700 mb-3">🗂️ 守绿履历</div>
                   <div className="space-y-2.5">
                     {stints.map((s) =>
                       s.plot ? (
@@ -145,9 +123,7 @@ export default function Researchers() {
                                 {s.role || "管护负责"} · {s.plot.tree_species}
                               </div>
                             </div>
-                            <div className="shrink-0 text-forest-400 text-sm">
-                              →
-                            </div>
+                            <div className="shrink-0 text-forest-400 text-sm">→</div>
                           </div>
                         </Link>
                       ) : null,

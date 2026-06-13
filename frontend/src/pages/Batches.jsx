@@ -23,12 +23,7 @@ export default function Batches() {
   const [plotKeyword, setPlotKeyword] = useState("");
 
   useEffect(() => {
-    Promise.all([
-      batchAPI.list(),
-      api.get("/plots"),
-      api.get("/farms"),
-      api.get("/carbon/all"),
-    ])
+    Promise.all([batchAPI.list(), api.get("/plots"), api.get("/farms"), api.get("/carbon/all")])
       .then(([b, p, f, c]) => {
         setBatches(b.data);
         setPlots(p.data);
@@ -145,8 +140,7 @@ export default function Batches() {
     }
   }
 
-  if (loading)
-    return <div className="py-20 text-center text-forest-500">加载中...</div>;
+  if (loading) return <div className="py-20 text-center text-forest-500">加载中...</div>;
 
   return (
     <div>
@@ -168,9 +162,7 @@ export default function Batches() {
       {showCreate && (
         <div className="bg-white rounded-2xl p-6 shadow-card border border-forest-100 mb-8">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-forest-900">
-              📦 新建核证批次
-            </h2>
+            <h2 className="text-xl font-bold text-forest-900">📦 新建核证批次</h2>
             <button
               onClick={() => setShowCreate(false)}
               className="text-forest-400 hover:text-forest-600 text-2xl leading-none"
@@ -186,9 +178,7 @@ export default function Batches() {
                   type="text"
                   placeholder="例如 CCER-2025-001"
                   value={form.batch_code}
-                  onChange={(e) =>
-                    setForm({ ...form, batch_code: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, batch_code: e.target.value })}
                   className={inputCls}
                 />
               </Field>
@@ -197,9 +187,7 @@ export default function Batches() {
                   type="text"
                   placeholder="例如 青山林场2020-2025核证"
                   value={form.batch_name}
-                  onChange={(e) =>
-                    setForm({ ...form, batch_name: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, batch_name: e.target.value })}
                   className={inputCls}
                 />
               </Field>
@@ -235,9 +223,7 @@ export default function Batches() {
               <textarea
                 rows="2"
                 value={form.description}
-                onChange={(e) =>
-                  setForm({ ...form, description: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
                 className={inputCls}
                 placeholder="核证范围、方法学、委托方等补充说明..."
               />
@@ -315,9 +301,7 @@ export default function Batches() {
                         <th className="py-2.5 px-3 text-left">树种</th>
                         <th className="py-2.5 px-3 text-right">造林年</th>
                         <th className="py-2.5 px-3 text-right">面积 (hm²)</th>
-                        <th className="py-2.5 px-3 text-right">
-                          累计增汇 (tC)
-                        </th>
+                        <th className="py-2.5 px-3 text-right">累计增汇 (tC)</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -358,9 +342,7 @@ export default function Batches() {
                                 {p.tree_species}
                               </span>
                             </td>
-                            <td className="py-2.5 px-3 text-right">
-                              {p.planting_year}
-                            </td>
+                            <td className="py-2.5 px-3 text-right">{p.planting_year}</td>
                             <td className="py-2.5 px-3 text-right text-wood-700">
                               {p.area_hectare.toFixed(1)}
                             </td>
@@ -372,10 +354,7 @@ export default function Batches() {
                       })}
                       {availablePlots.length === 0 && (
                         <tr>
-                          <td
-                            colSpan="8"
-                            className="py-10 text-center text-forest-400"
-                          >
+                          <td colSpan="8" className="py-10 text-center text-forest-400">
                             没有符合条件的地块
                           </td>
                         </tr>
@@ -414,9 +393,7 @@ export default function Batches() {
       {batches.length === 0 ? (
         <div className="bg-white rounded-2xl p-16 shadow-card border border-forest-50 text-center">
           <div className="text-6xl mb-4">📦</div>
-          <h3 className="text-xl font-bold text-forest-800 mb-2">
-            还没有核证批次
-          </h3>
+          <h3 className="text-xl font-bold text-forest-800 mb-2">还没有核证批次</h3>
           <p className="text-forest-500 mb-6">
             点击右上角「新建核证批次」，选择地块和时段，开始打包核证
           </p>
@@ -457,9 +434,7 @@ export default function Batches() {
                 </div>
                 <div>
                   <div className="text-forest-500 text-xs">地块数量</div>
-                  <div className="text-forest-800 font-medium">
-                    {b.plot_count} 片
-                  </div>
+                  <div className="text-forest-800 font-medium">{b.plot_count} 片</div>
                 </div>
                 <div>
                   <div className="text-forest-500 text-xs">总面积</div>
@@ -477,9 +452,7 @@ export default function Batches() {
 
               <div className="border-t border-forest-50 pt-4 mt-4 mb-4">
                 <div className="p-4 rounded-xl bg-gradient-to-r from-emerald-50 to-forest-50 border border-emerald-100">
-                  <div className="text-xs text-emerald-600 mb-1">
-                    ⚡ 时段碳增汇总量
-                  </div>
+                  <div className="text-xs text-emerald-600 mb-1">⚡ 时段碳增汇总量</div>
                   <div className="text-2xl font-bold text-emerald-700">
                     {b.total_carbon_sink_t.toLocaleString("zh-CN", {
                       maximumFractionDigits: 1,
@@ -490,9 +463,7 @@ export default function Batches() {
               </div>
 
               {b.description && (
-                <div className="text-xs text-forest-500 mb-4 line-clamp-2">
-                  {b.description}
-                </div>
+                <div className="text-xs text-forest-500 mb-4 line-clamp-2">{b.description}</div>
               )}
 
               <div className="flex items-center gap-2 pt-2">
@@ -523,9 +494,7 @@ const inputCls =
 function Field({ label, children, className = "" }) {
   return (
     <div className={className}>
-      <label className="block text-xs text-forest-600 mb-1.5 font-medium">
-        {label}
-      </label>
+      <label className="block text-xs text-forest-600 mb-1.5 font-medium">{label}</label>
       {children}
     </div>
   );

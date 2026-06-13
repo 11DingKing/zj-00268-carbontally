@@ -62,10 +62,8 @@ export default function PlotDetail() {
       });
   }, [id]);
 
-  if (loading)
-    return <div className="py-20 text-center text-forest-500">加载中...</div>;
-  if (!plot)
-    return <div className="py-20 text-center text-forest-500">地块不存在</div>;
+  if (loading) return <div className="py-20 text-center text-forest-500">加载中...</div>;
+  if (!plot) return <div className="py-20 text-center text-forest-500">地块不存在</div>;
 
   const yearly = carbon?.yearly_results || [];
   const years = yearly.map((y) => y.year);
@@ -252,9 +250,7 @@ export default function PlotDetail() {
                 </span>
               )}
             </div>
-            <h1 className="text-2xl font-bold text-forest-900 mb-2">
-              {plot.plot_name}
-            </h1>
+            <h1 className="text-2xl font-bold text-forest-900 mb-2">{plot.plot_name}</h1>
             <p className="text-sm text-forest-600">
               {plot.notes || "这片林子承载着几代务林人的心血。"}
             </p>
@@ -271,16 +267,11 @@ export default function PlotDetail() {
           <InfoCell label="造林年份" value={`${plot.planting_year}年`} />
           <InfoCell label="林龄" value={`${standAge} 年`} />
           <InfoCell label="面积" value={`${plot.area_hectare} 公顷`} />
-          <InfoCell
-            label="海拔"
-            value={plot.elevation ? `${plot.elevation} m` : "-"}
-          />
+          <InfoCell label="海拔" value={plot.elevation ? `${plot.elevation} m` : "-"} />
           <InfoCell label="土壤类型" value={plot.soil_type || "-"} />
           <InfoCell
             label="初植密度"
-            value={
-              plot.initial_density ? `${plot.initial_density} 株/hm²` : "-"
-            }
+            value={plot.initial_density ? `${plot.initial_density} 株/hm²` : "-"}
           />
         </div>
       </div>
@@ -312,27 +303,20 @@ export default function PlotDetail() {
         />
       </div>
 
-      {dataQuality &&
-        (dataQuality.has_missing_data || dataQuality.has_anomalies) && (
-          <div className="mb-6">
-            <DataQualityAlert quality={dataQuality} />
-          </div>
-        )}
+      {dataQuality && (dataQuality.has_missing_data || dataQuality.has_anomalies) && (
+        <div className="mb-6">
+          <DataQualityAlert quality={dataQuality} />
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <div className="bg-white rounded-2xl p-6 shadow-card border border-forest-50">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-bold text-forest-900">
-              📈 碳储量与蓄积量变化
-            </h3>
+            <h3 className="text-lg font-bold text-forest-900">📈 碳储量与蓄积量变化</h3>
             <DataLegend />
           </div>
           <div className="h-[340px]">
-            {yearly.length > 0 ? (
-              <Line data={stockData} options={stockOptions} />
-            ) : (
-              <EmptyChart />
-            )}
+            {yearly.length > 0 ? <Line data={stockData} options={stockOptions} /> : <EmptyChart />}
           </div>
         </div>
         <div className="bg-white rounded-2xl p-6 shadow-card border border-forest-50">
@@ -341,20 +325,14 @@ export default function PlotDetail() {
             <DataLegend />
           </div>
           <div className="h-[340px]">
-            {yearly.length > 0 ? (
-              <Bar data={sinkData} options={commonOptions} />
-            ) : (
-              <EmptyChart />
-            )}
+            {yearly.length > 0 ? <Bar data={sinkData} options={commonOptions} /> : <EmptyChart />}
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-white rounded-2xl p-6 shadow-card border border-forest-50">
-          <h3 className="text-lg font-bold text-forest-900 mb-4">
-            📋 逐年核算台账
-          </h3>
+          <h3 className="text-lg font-bold text-forest-900 mb-4">📋 逐年核算台账</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -382,9 +360,7 @@ export default function PlotDetail() {
                   >
                     <td className="py-3 px-3">
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-forest-800">
-                          {y.year}
-                        </span>
+                        <span className="font-semibold text-forest-800">{y.year}</span>
                         {y.data_quality !== "measured" && (
                           <span
                             className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
@@ -393,16 +369,12 @@ export default function PlotDetail() {
                                 : "bg-gray-100 text-gray-600"
                             }`}
                           >
-                            {y.data_quality === "corrected"
-                              ? "异常修正"
-                              : "插值补全"}
+                            {y.data_quality === "corrected" ? "异常修正" : "插值补全"}
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="py-3 px-3 text-right text-forest-600">
-                      {y.stand_age}
-                    </td>
+                    <td className="py-3 px-3 text-right text-forest-600">{y.stand_age}</td>
                     <td className="py-3 px-3 text-right text-wood-700 font-medium">
                       {y.volume_m3.toFixed(1)}
                     </td>
@@ -427,9 +399,7 @@ export default function PlotDetail() {
         </div>
 
         <div className="bg-white rounded-2xl p-6 shadow-card border border-forest-50">
-          <h3 className="text-lg font-bold text-forest-900 mb-4">
-            🤝 守护者更替
-          </h3>
+          <h3 className="text-lg font-bold text-forest-900 mb-4">🤝 守护者更替</h3>
           {stewards && stewards.stewards && stewards.stewards.length > 0 ? (
             <div className="relative">
               <div className="timeline-line" />
@@ -445,20 +415,14 @@ export default function PlotDetail() {
                     />
                     <div className="bg-forest-50/70 rounded-xl p-3.5">
                       <div className="flex items-center gap-2 mb-1.5">
-                        <span className="font-semibold text-forest-900">
-                          {s.name}
-                        </span>
+                        <span className="font-semibold text-forest-900">{s.name}</span>
                         <span className="text-[10px] px-1.5 py-0.5 bg-white rounded-full text-forest-600">
                           {s.title}
                         </span>
                       </div>
                       <div className="text-xs text-wood-700 mb-2 font-medium">
                         {s.start_year} — {s.end_year || "至今"}
-                        {s.role && (
-                          <span className="text-forest-600 ml-2">
-                            · {s.role}
-                          </span>
-                        )}
+                        {s.role && <span className="text-forest-600 ml-2">· {s.role}</span>}
                       </div>
                       {s.key_achievements && (
                         <div className="text-xs text-forest-700 bg-white rounded-lg p-2 leading-relaxed">
@@ -471,9 +435,7 @@ export default function PlotDetail() {
               </div>
             </div>
           ) : (
-            <div className="text-sm text-forest-400 text-center py-12">
-              暂无守护者记录
-            </div>
+            <div className="text-sm text-forest-400 text-center py-12">暂无守护者记录</div>
           )}
         </div>
       </div>
@@ -498,18 +460,14 @@ function MetricCard({ label, value, unit, color }) {
     wood: { text: "text-wood-700", bg: "bg-wood-50", icon: "🪵" },
   }[color];
   return (
-    <div
-      className={`${colorMap.bg} rounded-2xl p-5 border border-white shadow-soft`}
-    >
+    <div className={`${colorMap.bg} rounded-2xl p-5 border border-white shadow-soft`}>
       <div className="flex items-center justify-between mb-2">
         <div className="text-sm text-forest-600">{label}</div>
         <div className="text-xl">{colorMap.icon}</div>
       </div>
       <div className="text-2xl font-bold text-forest-900">
         {Number(value).toLocaleString("zh-CN", { maximumFractionDigits: 1 })}
-        <span className={`text-sm font-medium ${colorMap.text} ml-1.5`}>
-          {unit}
-        </span>
+        <span className={`text-sm font-medium ${colorMap.text} ml-1.5`}>{unit}</span>
       </div>
     </div>
   );
@@ -536,8 +494,7 @@ function DataQualityAlert({ quality }) {
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-gray-400 shrink-0" />
                 <span>
-                  存在 <b>{quality.interpolated_years}</b>{" "}
-                  年缺失数据，已通过线性插值补全
+                  存在 <b>{quality.interpolated_years}</b> 年缺失数据，已通过线性插值补全
                 </span>
               </div>
             )}
@@ -545,8 +502,7 @@ function DataQualityAlert({ quality }) {
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
                 <span>
-                  检测到 <b>{quality.corrected_years}</b>{" "}
-                  年异常数据（蓄积量异常下降），已自动修正
+                  检测到 <b>{quality.corrected_years}</b> 年异常数据（蓄积量异常下降），已自动修正
                 </span>
               </div>
             )}

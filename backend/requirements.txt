@@ -5,3 +5,7 @@ pydantic==2.9.2
 pydantic-settings==2.5.2
 python-multipart==0.0.12
 python-dotenv==1.0.1
+
+flake8==7.1.1
+black==24.10.0
+isort==5.13.2

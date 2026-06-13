@@ -41,8 +41,7 @@ export default function Plots() {
     return true;
   });
 
-  if (loading)
-    return <div className="py-20 text-center text-forest-500">加载中...</div>;
+  if (loading) return <div className="py-20 text-center text-forest-500">加载中...</div>;
 
   return (
     <div>
@@ -94,9 +93,7 @@ export default function Plots() {
             ))}
           </select>
         </div>
-        <div className="text-xs text-forest-500">
-          筛选结果：{filtered.length} 片
-        </div>
+        <div className="text-xs text-forest-500">筛选结果：{filtered.length} 片</div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -127,39 +124,27 @@ export default function Plots() {
               <div className="grid grid-cols-2 gap-x-4 gap-y-2 mb-4 text-sm">
                 <div>
                   <div className="text-forest-500 text-xs">所属林场</div>
-                  <div className="text-forest-800 font-medium truncate">
-                    {farm?.name}
-                  </div>
+                  <div className="text-forest-800 font-medium truncate">{farm?.name}</div>
                 </div>
                 <div>
                   <div className="text-forest-500 text-xs">树种</div>
-                  <div className="text-forest-800 font-medium">
-                    {p.tree_species}
-                  </div>
+                  <div className="text-forest-800 font-medium">{p.tree_species}</div>
                 </div>
                 <div>
                   <div className="text-forest-500 text-xs">造林年份</div>
-                  <div className="text-forest-800 font-medium">
-                    {p.planting_year}年
-                  </div>
+                  <div className="text-forest-800 font-medium">{p.planting_year}年</div>
                 </div>
                 <div>
                   <div className="text-forest-500 text-xs">林龄</div>
-                  <div className="text-forest-800 font-medium">
-                    {standAge} 年
-                  </div>
+                  <div className="text-forest-800 font-medium">{standAge} 年</div>
                 </div>
                 <div>
                   <div className="text-forest-500 text-xs">面积</div>
-                  <div className="text-forest-800 font-medium">
-                    {p.area_hectare} 公顷
-                  </div>
+                  <div className="text-forest-800 font-medium">{p.area_hectare} 公顷</div>
                 </div>
                 <div>
                   <div className="text-forest-500 text-xs">海拔</div>
-                  <div className="text-forest-800 font-medium">
-                    {p.elevation || "-"} m
-                  </div>
+                  <div className="text-forest-800 font-medium">{p.elevation || "-"} m</div>
                 </div>
               </div>
 
@@ -170,25 +155,19 @@ export default function Plots() {
                       <div className="text-xl font-bold text-forest-700">
                         {c.total_carbon_stock_t?.toFixed(0)}
                       </div>
-                      <div className="text-[10px] text-forest-500 mt-0.5">
-                        碳储量 tC
-                      </div>
+                      <div className="text-[10px] text-forest-500 mt-0.5">碳储量 tC</div>
                     </div>
                     <div className="p-3 rounded-xl bg-emerald-50/70">
                       <div className="text-xl font-bold text-emerald-700">
                         {c.avg_annual_sink_t?.toFixed(1)}
                       </div>
-                      <div className="text-[10px] text-emerald-600 mt-0.5">
-                        年均增汇 tC
-                      </div>
+                      <div className="text-[10px] text-emerald-600 mt-0.5">年均增汇 tC</div>
                     </div>
                     <div className="p-3 rounded-xl bg-wood-50/60">
                       <div className="text-xl font-bold text-wood-700">
                         {c.total_stand_volume_m3?.toFixed(0)}
                       </div>
-                      <div className="text-[10px] text-wood-600 mt-0.5">
-                        蓄积 m³
-                      </div>
+                      <div className="text-[10px] text-wood-600 mt-0.5">蓄积 m³</div>
                     </div>
                   </div>
                 </div>

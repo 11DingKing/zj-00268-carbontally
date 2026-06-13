@@ -12,16 +12,10 @@ function StatCard({ label, value, unit, icon, color }) {
             {typeof value === "number"
               ? value.toLocaleString("zh-CN", { maximumFractionDigits: 2 })
               : value}
-            {unit && (
-              <span className="text-base font-medium text-forest-500 ml-1.5">
-                {unit}
-              </span>
-            )}
+            {unit && <span className="text-base font-medium text-forest-500 ml-1.5">{unit}</span>}
           </div>
         </div>
-        <div
-          className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl ${color}`}
-        >
+        <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl ${color}`}>
           {icon}
         </div>
       </div>
@@ -61,35 +55,21 @@ export default function Home() {
   }, []);
 
   const totalArea = summary.plots.reduce((s, p) => s + p.area_hectare, 0);
-  const totalStock = summary.plots.reduce(
-    (s, p) => s + p.total_carbon_stock_t,
-    0,
-  );
-  const totalSink = summary.plots.reduce(
-    (s, p) => s + p.total_carbon_sink_t,
-    0,
-  );
-  const totalVolume = summary.plots.reduce(
-    (s, p) => s + p.total_stand_volume_m3,
-    0,
-  );
+  const totalStock = summary.plots.reduce((s, p) => s + p.total_carbon_stock_t, 0);
+  const totalSink = summary.plots.reduce((s, p) => s + p.total_carbon_sink_t, 0);
+  const totalVolume = summary.plots.reduce((s, p) => s + p.total_stand_volume_m3, 0);
   const topPlots = [...summary.plots]
     .sort((a, b) => b.total_carbon_stock_t - a.total_carbon_stock_t)
     .slice(0, 5);
-  const topResearchers = summary.researchers.slice(0, 5);
 
   if (loading) {
-    return (
-      <div className="py-20 text-center text-forest-500">正在加载数据...</div>
-    );
+    return <div className="py-20 text-center text-forest-500">正在加载数据...</div>;
   }
 
   return (
     <div>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-forest-900 mb-2">
-          人工林碳增汇核算 · 总览
-        </h1>
+        <h1 className="text-3xl font-bold text-forest-900 mb-2">人工林碳增汇核算 · 总览</h1>
         <p className="text-forest-600">
           {summary.farms.length} 个林场，{summary.plots.length}{" "}
           片人工林，记录了几代务林人接续奋斗的绿色足迹。
@@ -130,23 +110,14 @@ export default function Home() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <div className="lg:col-span-2 bg-white rounded-2xl p-7 shadow-card border border-forest-50">
           <div className="flex items-center justify-between mb-5">
-            <h2 className="text-lg font-bold text-forest-900">
-              碳储量 Top 5 地块
-            </h2>
-            <Link
-              to="/plots"
-              className="text-sm text-forest-600 hover:text-forest-800"
-            >
+            <h2 className="text-lg font-bold text-forest-900">碳储量 Top 5 地块</h2>
+            <Link to="/plots" className="text-sm text-forest-600 hover:text-forest-800">
               查看全部 →
             </Link>
           </div>
           <div className="space-y-3">
             {topPlots.map((p, idx) => (
-              <Link
-                key={p.plot_id}
-                to={`/plots/${p.plot_id}`}
-                className="block"
-              >
+              <Link key={p.plot_id} to={`/plots/${p.plot_id}`} className="block">
                 <div className="flex items-center gap-4 p-4 rounded-xl border border-forest-50 hover:bg-forest-50/50 transition-colors">
                   <div
                     className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${
@@ -162,12 +133,10 @@ export default function Home() {
                     {idx + 1}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="font-medium text-forest-900 truncate">
-                      {p.plot_name}
-                    </div>
+                    <div className="font-medium text-forest-900 truncate">{p.plot_name}</div>
                     <div className="text-xs text-forest-500 mt-0.5">
-                      {p.farm_name} · {p.tree_species} · {p.planting_year}年造 ·{" "}
-                      {p.area_hectare} 公顷
+                      {p.farm_name} · {p.tree_species} · {p.planting_year}年造 · {p.area_hectare}{" "}
+                      公顷
                     </div>
                   </div>
                   <div className="text-right shrink-0">
@@ -187,31 +156,20 @@ export default function Home() {
 
         <div className="bg-white rounded-2xl p-7 shadow-card border border-forest-50">
           <div className="flex items-center justify-between mb-5">
-            <h2 className="text-lg font-bold text-forest-900">
-              按树种 · 碳储量
-            </h2>
-            <Link
-              to="/summary"
-              className="text-sm text-forest-600 hover:text-forest-800"
-            >
+            <h2 className="text-lg font-bold text-forest-900">按树种 · 碳储量</h2>
+            <Link to="/summary" className="text-sm text-forest-600 hover:text-forest-800">
               统计 →
             </Link>
           </div>
           <div className="space-y-4">
             {summary.species.slice(0, 6).map((s) => {
-              const maxStock = Math.max(
-                ...summary.species.map((x) => x.total_carbon_stock_t),
-              );
+              const maxStock = Math.max(...summary.species.map((x) => x.total_carbon_stock_t));
               const pct = (s.total_carbon_stock_t / maxStock) * 100;
               return (
                 <div key={s.tree_species}>
                   <div className="flex justify-between text-sm mb-1.5">
-                    <span className="font-medium text-forest-800">
-                      {s.tree_species}
-                    </span>
-                    <span className="text-forest-600">
-                      {s.total_carbon_stock_t.toFixed(0)} tC
-                    </span>
+                    <span className="font-medium text-forest-800">{s.tree_species}</span>
+                    <span className="text-forest-600">{s.total_carbon_stock_t.toFixed(0)} tC</span>
                   </div>
                   <div className="h-2.5 rounded-full bg-forest-50 overflow-hidden">
                     <div
@@ -229,13 +187,8 @@ export default function Home() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-2xl p-7 shadow-card border border-forest-50">
           <div className="flex items-center justify-between mb-5">
-            <h2 className="text-lg font-bold text-forest-900">
-              守绿人 · 代代相传
-            </h2>
-            <Link
-              to="/researchers"
-              className="text-sm text-forest-600 hover:text-forest-800"
-            >
+            <h2 className="text-lg font-bold text-forest-900">守绿人 · 代代相传</h2>
+            <Link to="/researchers" className="text-sm text-forest-600 hover:text-forest-800">
               全部人员 →
             </Link>
           </div>
@@ -254,9 +207,7 @@ export default function Home() {
                 <div className="flex-1 min-w-0">
                   <div className="font-semibold text-forest-900">
                     {r.name}
-                    <span className="text-xs ml-2 text-forest-500 font-normal">
-                      {r.title}
-                    </span>
+                    <span className="text-xs ml-2 text-forest-500 font-normal">{r.title}</span>
                   </div>
                   <div className="text-xs text-forest-600 truncate mt-0.5">
                     {r.institution} · {r.specialty}
@@ -275,22 +226,14 @@ export default function Home() {
         <div className="bg-white rounded-2xl p-7 shadow-card border border-forest-50">
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-lg font-bold text-forest-900">林场概览</h2>
-            <Link
-              to="/summary"
-              className="text-sm text-forest-600 hover:text-forest-800"
-            >
+            <Link to="/summary" className="text-sm text-forest-600 hover:text-forest-800">
               详细汇总 →
             </Link>
           </div>
           <div className="space-y-4">
             {summary.farms.map((f) => {
-              const farmPlots = summary.plots.filter(
-                (p) => p.farm_name === f.name,
-              );
-              const stock = farmPlots.reduce(
-                (s, p) => s + p.total_carbon_stock_t,
-                0,
-              );
+              const farmPlots = summary.plots.filter((p) => p.farm_name === f.name);
+              const stock = farmPlots.reduce((s, p) => s + p.total_carbon_stock_t, 0);
               const area = farmPlots.reduce((s, p) => s + p.area_hectare, 0);
               return (
                 <div
@@ -306,17 +249,14 @@ export default function Home() {
                     </div>
                     <div className="text-right">
                       <div className="font-bold text-forest-700">
-                        {stock.toFixed(0)}{" "}
-                        <span className="text-xs font-normal">tC</span>
+                        {stock.toFixed(0)} <span className="text-xs font-normal">tC</span>
                       </div>
                       <div className="text-xs text-forest-500">
                         {farmPlots.length} 片林 · {area.toFixed(1)} hm²
                       </div>
                     </div>
                   </div>
-                  <p className="text-xs text-forest-600 leading-relaxed">
-                    {f.description}
-                  </p>
+                  <p className="text-xs text-forest-600 leading-relaxed">{f.description}</p>
                 </div>
               );
             })}

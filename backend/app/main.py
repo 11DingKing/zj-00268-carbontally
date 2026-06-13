@@ -1,11 +1,11 @@
-from fastapi import FastAPI, Depends, HTTPException, Query
+from typing import List, Optional
+
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-from typing import List, Optional
-from datetime import date
 
+from . import crud, schemas
 from .database import Base, engine, get_db
-from . import schemas, crud
 from .seed import init_seed_data
 
 Base.metadata.create_all(bind=engine)
@@ -31,12 +31,26 @@ def on_startup():
     try:
         init_seed_data(db)
         from .crud import _normalize_stewardship_years
+
         all_plots = crud.get_plots(db, limit=10000)
         for p in all_plots:
             _normalize_stewardship_years(db, p.id)
         db.commit()
     finally:
         db.close()
+
+
+@app.get("/health")
+def health_check():
+    from sqlalchemy import text
+
+    try:
+        db = next(get_db())
+        db.execute(text("SELECT 1"))
+        db.close()
+        return {"status": "healthy", "service": "carbon-backend"}
+    except Exception as e:
+        raise HTTPException(status_code=503, detail={"status": "unhealthy", "error": str(e)})
 
 
 @app.get("/")
@@ -118,7 +132,9 @@ def create_growth_record(gr: schemas.GrowthRecordCreate, db: Session = Depends(g
 
 
 @app.put("/growth/{record_id}", response_model=schemas.GrowthRecord)
-def update_growth_record(record_id: int, gr: schemas.GrowthRecordUpdate, db: Session = Depends(get_db)):
+def update_growth_record(
+    record_id: int, gr: schemas.GrowthRecordUpdate, db: Session = Depends(get_db)
+):
     updated = crud.update_growth_record(db, record_id, gr)
     if not updated:
         raise HTTPException(status_code=404, detail="长势记录不存在")
@@ -175,7 +191,9 @@ def create_researcher(r: schemas.ResearcherCreate, db: Session = Depends(get_db)
 
 
 @app.put("/researchers/{researcher_id}", response_model=schemas.Researcher)
-def update_researcher(researcher_id: int, r: schemas.ResearcherUpdate, db: Session = Depends(get_db)):
+def update_researcher(
+    researcher_id: int, r: schemas.ResearcherUpdate, db: Session = Depends(get_db)
+):
     updated = crud.update_researcher(db, researcher_id, r)
     if not updated:
         raise HTTPException(status_code=404, detail="科研人员不存在")
@@ -205,7 +223,9 @@ def create_stewardship(sr: schemas.StewardshipRecordCreate, db: Session = Depend
 
 
 @app.put("/stewardships/{sr_id}", response_model=schemas.StewardshipRecord)
-def update_stewardship(sr_id: int, sr: schemas.StewardshipRecordUpdate, db: Session = Depends(get_db)):
+def update_stewardship(
+    sr_id: int, sr: schemas.StewardshipRecordUpdate, db: Session = Depends(get_db)
+):
     updated = crud.update_stewardship(db, sr_id, sr)
     if not updated:
         raise HTTPException(status_code=404, detail="管护记录不存在")
@@ -271,7 +291,11 @@ def create_batch(batch: schemas.CarbonCertificationBatchCreate, db: Session = De
 
 
 @app.put("/batches/{batch_id}", response_model=schemas.CarbonCertificationBatch)
-def update_batch(batch_id: int, batch_update: schemas.CarbonCertificationBatchUpdate, db: Session = Depends(get_db)):
+def update_batch(
+    batch_id: int,
+    batch_update: schemas.CarbonCertificationBatchUpdate,
+    db: Session = Depends(get_db),
+):
     updated = crud.update_batch(db, batch_id, batch_update)
     if not updated:
         raise HTTPException(status_code=404, detail="批次不存在")
@@ -304,7 +328,9 @@ def add_plots_to_batch(batch_id: int, data: schemas.AddPlotsToBatch, db: Session
 
 
 @app.delete("/batches/{batch_id}/plots")
-def remove_plots_from_batch(batch_id: int, data: schemas.RemovePlotsFromBatch, db: Session = Depends(get_db)):
+def remove_plots_from_batch(
+    batch_id: int, data: schemas.RemovePlotsFromBatch, db: Session = Depends(get_db)
+):
     result = crud.remove_plots_from_batch(db, batch_id, data.plot_ids)
     if not result:
         raise HTTPException(status_code=404, detail="批次不存在")

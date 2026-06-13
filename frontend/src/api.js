@@ -12,10 +12,8 @@ export const batchAPI = {
   update: (id, data) => api.put(`/batches/${id}`, data),
   remove: (id) => api.delete(`/batches/${id}`),
   getMemberships: (id) => api.get(`/batches/${id}/memberships`),
-  addPlots: (id, plotIds) =>
-    api.post(`/batches/${id}/plots`, { plot_ids: plotIds }),
-  removePlots: (id, plotIds) =>
-    api.delete(`/batches/${id}/plots`, { data: { plot_ids: plotIds } }),
+  addPlots: (id, plotIds) => api.post(`/batches/${id}/plots`, { plot_ids: plotIds }),
+  removePlots: (id, plotIds) => api.delete(`/batches/${id}/plots`, { data: { plot_ids: plotIds } }),
 };
 
 export default api;

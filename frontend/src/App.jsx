@@ -16,9 +16,7 @@ function NavItem({ to, children, icon }) {
       end={to === "/"}
       className={({ isActive }) =>
         `flex items-center gap-2 px-4 py-2.5 rounded-lg transition-all text-sm font-medium ${
-          isActive
-            ? "bg-forest-600 text-white shadow-md"
-            : "text-forest-800 hover:bg-forest-100"
+          isActive ? "bg-forest-600 text-white shadow-md" : "text-forest-800 hover:bg-forest-100"
         }`
       }
     >
@@ -37,9 +35,7 @@ export default function App() {
             🌲
           </div>
           <div>
-            <div className="font-bold text-forest-900 leading-tight">
-              青山碳汇
-            </div>
+            <div className="font-bold text-forest-900 leading-tight">青山碳汇</div>
             <div className="text-xs text-forest-600">守绿代际台账</div>
           </div>
         </Link>
@@ -71,9 +67,7 @@ export default function App() {
         <div className="mt-auto pt-6 border-t border-forest-100 text-xs text-forest-500 px-2 leading-relaxed">
           <div className="font-semibold text-forest-700 mb-1">核算口径</div>
           <div>蓄积量 × BEF × (1+根茎比) × 含碳率</div>
-          <div className="mt-2 text-forest-400">
-            © {new Date().getFullYear()} 碳汇林业平台
-          </div>
+          <div className="mt-2 text-forest-400">© {new Date().getFullYear()} 碳汇林业平台</div>
         </div>
       </aside>
 

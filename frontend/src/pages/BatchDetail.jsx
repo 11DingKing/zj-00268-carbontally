@@ -14,6 +14,7 @@ export default function BatchDetail() {
   const [selectedPlotIds, setSelectedPlotIds] = useState([]);
   const [filterFarm, setFilterFarm] = useState("");
   const [plotKeyword, setPlotKeyword] = useState("");
+  const [selectedMembers, setSelectedMembers] = useState([]);
 
   async function loadBatch() {
     try {
@@ -88,8 +89,7 @@ export default function BatchDetail() {
 
   async function handleRemoveSelected(plotIds) {
     if (plotIds.length === 0) return;
-    if (!confirm(`确定要从批次中移除选中的 ${plotIds.length} 片地块吗？`))
-      return;
+    if (!confirm(`确定要从批次中移除选中的 ${plotIds.length} 片地块吗？`)) return;
     try {
       await batchAPI.removePlots(id, plotIds);
       await loadBatch();
@@ -98,17 +98,13 @@ export default function BatchDetail() {
     }
   }
 
-  if (loading)
-    return <div className="py-20 text-center text-forest-500">加载中...</div>;
+  if (loading) return <div className="py-20 text-center text-forest-500">加载中...</div>;
 
   if (!batch) {
     return (
       <div className="py-20 text-center">
         <div className="text-forest-500 mb-4">批次不存在</div>
-        <Link
-          to="/batches"
-          className="text-forest-600 hover:text-forest-800 font-medium"
-        >
+        <Link to="/batches" className="text-forest-600 hover:text-forest-800 font-medium">
           ← 返回批次列表
         </Link>
       </div>
@@ -116,7 +112,6 @@ export default function BatchDetail() {
   }
 
   const memberships = batch.memberships || [];
-  const [selectedMembers, setSelectedMembers] = useState([]);
 
   function toggleMember(plotId) {
     setSelectedMembers((ids) =>
@@ -144,13 +139,9 @@ export default function BatchDetail() {
                 {batch.batch_code}
               </span>
             </div>
-            <h1 className="text-2xl font-bold text-forest-900">
-              {batch.batch_name}
-            </h1>
+            <h1 className="text-2xl font-bold text-forest-900">{batch.batch_name}</h1>
             {batch.description && (
-              <p className="text-forest-600 mt-2 max-w-2xl">
-                {batch.description}
-              </p>
+              <p className="text-forest-600 mt-2 max-w-2xl">{batch.description}</p>
             )}
           </div>
           <button
@@ -162,21 +153,9 @@ export default function BatchDetail() {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <InfoCard
-            label="核证时段"
-            value={`${batch.start_year} — ${batch.end_year}`}
-            icon="📅"
-          />
-          <InfoCard
-            label="纳入地块"
-            value={`${batch.plot_count} 片`}
-            icon="🗺️"
-          />
-          <InfoCard
-            label="总面积"
-            value={`${batch.total_area_hectare.toFixed(1)} hm²`}
-            icon="📐"
-          />
+          <InfoCard label="核证时段" value={`${batch.start_year} — ${batch.end_year}`} icon="📅" />
+          <InfoCard label="纳入地块" value={`${batch.plot_count} 片`} icon="🗺️" />
+          <InfoCard label="总面积" value={`${batch.total_area_hectare.toFixed(1)} hm²`} icon="📐" />
           <InfoCard
             label="时段碳增汇"
             value={`${batch.total_carbon_sink_t.toLocaleString("zh-CN", {
@@ -230,19 +209,15 @@ export default function BatchDetail() {
                 <th className="py-3 px-4 text-left">树种</th>
                 <th className="py-3 px-4 text-right">造林年</th>
                 <th className="py-3 px-4 text-right">面积 (hm²)</th>
-                <th className="py-3 px-4 text-right">
-                  {batch.start_year}年碳储量 (tC)
-                </th>
-                <th className="py-3 px-4 text-right">
-                  {batch.end_year}年碳储量 (tC)
-                </th>
+                <th className="py-3 px-4 text-right">{batch.start_year}年碳储量 (tC)</th>
+                <th className="py-3 px-4 text-right">{batch.end_year}年碳储量 (tC)</th>
                 <th className="py-3 px-4 text-right">⚡ 时段增汇 (tC)</th>
                 <th className="py-3 px-4 text-right">占比</th>
                 <th className="py-3 px-4 w-20"></th>
               </tr>
             </thead>
             <tbody>
-              {memberships.map((m, idx) => {
+              {memberships.map((m, _idx) => {
                 const pct =
                   batch.total_carbon_sink_t > 0
                     ? (m.carbon_sink_t / batch.total_carbon_sink_t) * 100
@@ -272,24 +247,17 @@ export default function BatchDetail() {
                       </Link>
                     </td>
                     <td className="py-3 px-4 font-medium text-forest-900 whitespace-nowrap">
-                      <Link
-                        to={`/plots/${m.plot_id}`}
-                        className="hover:text-forest-600"
-                      >
+                      <Link to={`/plots/${m.plot_id}`} className="hover:text-forest-600">
                         {m.plot_name}
                       </Link>
                     </td>
-                    <td className="py-3 px-4 text-forest-600 whitespace-nowrap">
-                      {m.farm_name}
-                    </td>
+                    <td className="py-3 px-4 text-forest-600 whitespace-nowrap">{m.farm_name}</td>
                     <td className="py-3 px-4 whitespace-nowrap">
                       <span className="px-2 py-0.5 rounded-full bg-wood-100 text-wood-700 text-xs font-medium">
                         {m.tree_species}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-right text-forest-600">
-                      {m.planting_year}
-                    </td>
+                    <td className="py-3 px-4 text-right text-forest-600">{m.planting_year}</td>
                     <td className="py-3 px-4 text-right text-wood-700 font-medium">
                       {m.area_hectare.toFixed(1)}
                     </td>
@@ -302,9 +270,7 @@ export default function BatchDetail() {
                     <td className="py-3 px-4 text-right">
                       <span
                         className={`font-bold ${
-                          m.carbon_sink_t >= 0
-                            ? "text-emerald-600"
-                            : "text-red-600"
+                          m.carbon_sink_t >= 0 ? "text-emerald-600" : "text-red-600"
                         }`}
                       >
                         {m.carbon_sink_t >= 0 ? "+" : ""}
@@ -337,10 +303,7 @@ export default function BatchDetail() {
               })}
               {memberships.length === 0 && (
                 <tr>
-                  <td
-                    colSpan="12"
-                    className="py-16 text-center text-forest-400"
-                  >
+                  <td colSpan="12" className="py-16 text-center text-forest-400">
                     <div className="text-4xl mb-2">🗺️</div>
                     批次中还没有地块，点击右上角「添加地块」开始纳入
                   </td>
@@ -358,14 +321,10 @@ export default function BatchDetail() {
                     {batch.total_area_hectare.toFixed(1)}
                   </td>
                   <td className="py-3 px-4 text-right text-forest-600">
-                    {memberships
-                      .reduce((s, m) => s + m.carbon_stock_start_t, 0)
-                      .toFixed(1)}
+                    {memberships.reduce((s, m) => s + m.carbon_stock_start_t, 0).toFixed(1)}
                   </td>
                   <td className="py-3 px-4 text-right text-forest-800">
-                    {memberships
-                      .reduce((s, m) => s + m.carbon_stock_end_t, 0)
-                      .toFixed(1)}
+                    {memberships.reduce((s, m) => s + m.carbon_stock_end_t, 0).toFixed(1)}
                   </td>
                   <td className="py-3 px-4 text-right text-emerald-700">
                     {batch.total_carbon_sink_t.toFixed(1)}
@@ -383,9 +342,7 @@ export default function BatchDetail() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden">
             <div className="px-6 py-4 border-b border-forest-100 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-forest-900">
-                ➕ 添加地块到批次
-              </h3>
+              <h3 className="text-lg font-bold text-forest-900">➕ 添加地块到批次</h3>
               <button
                 onClick={() => {
                   setShowAddPlots(false);
@@ -450,9 +407,7 @@ export default function BatchDetail() {
                         key={p.id}
                         onClick={() => togglePlot(p.id)}
                         className={`border-b border-forest-50 cursor-pointer transition-colors ${
-                          checked
-                            ? "bg-emerald-50/70 hover:bg-emerald-50"
-                            : "hover:bg-forest-50/40"
+                          checked ? "bg-emerald-50/70 hover:bg-emerald-50" : "hover:bg-forest-50/40"
                         }`}
                       >
                         <td className="py-2.5 px-4">
@@ -468,20 +423,14 @@ export default function BatchDetail() {
                             {p.plot_code}
                           </span>
                         </td>
-                        <td className="py-2.5 px-4 font-medium text-forest-800">
-                          {p.plot_name}
-                        </td>
-                        <td className="py-2.5 px-4 text-forest-600">
-                          {farmMap[p.farm_id]?.name}
-                        </td>
+                        <td className="py-2.5 px-4 font-medium text-forest-800">{p.plot_name}</td>
+                        <td className="py-2.5 px-4 text-forest-600">{farmMap[p.farm_id]?.name}</td>
                         <td className="py-2.5 px-4">
                           <span className="px-2 py-0.5 rounded-full bg-wood-100 text-wood-700 text-xs font-medium">
                             {p.tree_species}
                           </span>
                         </td>
-                        <td className="py-2.5 px-4 text-right">
-                          {p.planting_year}
-                        </td>
+                        <td className="py-2.5 px-4 text-right">{p.planting_year}</td>
                         <td className="py-2.5 px-4 text-right text-wood-700">
                           {p.area_hectare.toFixed(1)}
                         </td>
@@ -490,10 +439,7 @@ export default function BatchDetail() {
                   })}
                   {availablePlots.length === 0 && (
                     <tr>
-                      <td
-                        colSpan="7"
-                        className="py-16 text-center text-forest-400"
-                      >
+                      <td colSpan="7" className="py-16 text-center text-forest-400">
                         没有更多可选地块（已全部纳入批次）
                       </td>
                     </tr>
@@ -504,9 +450,7 @@ export default function BatchDetail() {
 
             <div className="px-6 py-4 border-t border-forest-100 bg-forest-50/30 flex items-center gap-3">
               <button
-                onClick={() =>
-                  setSelectedPlotIds(availablePlots.map((p) => p.id))
-                }
+                onClick={() => setSelectedPlotIds(availablePlots.map((p) => p.id))}
                 className="px-4 py-2 rounded-lg bg-white border border-forest-200 text-forest-700 text-sm font-medium hover:bg-forest-50"
               >
                 全选
@@ -555,11 +499,7 @@ function InfoCard({ label, value, icon, highlight }) {
         <span>{icon}</span>
         <span>{label}</span>
       </div>
-      <div
-        className={`text-lg font-bold ${
-          highlight ? "text-emerald-700" : "text-forest-800"
-        }`}
-      >
+      <div className={`text-lg font-bold ${highlight ? "text-emerald-700" : "text-forest-800"}`}>
         {value}
       </div>
     </div>

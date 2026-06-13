@@ -1,12 +1,31 @@
-from sqlalchemy import create_engine, Column, Integer, String, Float, Date, ForeignKey, Text, DateTime
-from sqlalchemy.orm import declarative_base, relationship, sessionmaker
+import os
 from datetime import date, datetime
 
-SQLALCHEMY_DATABASE_URL = "sqlite:///./carbon_forest.db"
+from sqlalchemy import (
+    Column,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    create_engine,
+)
+from sqlalchemy.orm import declarative_base, relationship, sessionmaker
+
+DEFAULT_DB_URL = "sqlite:///./data/carbon_forest.db"
+SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL", DEFAULT_DB_URL)
+
+connect_args = {}
+if SQLALCHEMY_DATABASE_URL.startswith("sqlite"):
+    connect_args["check_same_thread"] = False
+    db_path = SQLALCHEMY_DATABASE_URL.replace("sqlite:///", "", 1)
+    os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
 
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL,
-    connect_args={"check_same_thread": False}
+    connect_args=connect_args,
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -42,9 +61,18 @@ class Plot(Base):
     notes = Column(Text)
 
     farm = relationship("ForestFarm", back_populates="plots")
-    growth_records = relationship("GrowthRecord", back_populates="plot", cascade="all, delete-orphan", order_by="GrowthRecord.record_year")
-    stewardships = relationship("StewardshipRecord", back_populates="plot", cascade="all, delete-orphan")
-    batch_memberships = relationship("BatchPlotMembership", back_populates="plot", cascade="all, delete-orphan")
+    growth_records = relationship(
+        "GrowthRecord",
+        back_populates="plot",
+        cascade="all, delete-orphan",
+        order_by="GrowthRecord.record_year",
+    )
+    stewardships = relationship(
+        "StewardshipRecord", back_populates="plot", cascade="all, delete-orphan"
+    )
+    batch_memberships = relationship(
+        "BatchPlotMembership", back_populates="plot", cascade="all, delete-orphan"
+    )
 
 
 class GrowthRecord(Base):
@@ -81,7 +109,9 @@ class Researcher(Base):
     bio = Column(Text)
     avatar_color = Column(String(20), default="#4f7942")
 
-    stewardships = relationship("StewardshipRecord", back_populates="researcher", cascade="all, delete-orphan")
+    stewardships = relationship(
+        "StewardshipRecord", back_populates="researcher", cascade="all, delete-orphan"
+    )
 
 
 class StewardshipRecord(Base):
@@ -117,14 +147,18 @@ class CarbonCertificationBatch(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
-    memberships = relationship("BatchPlotMembership", back_populates="batch", cascade="all, delete-orphan")
+    memberships = relationship(
+        "BatchPlotMembership", back_populates="batch", cascade="all, delete-orphan"
+    )
 
 
 class BatchPlotMembership(Base):
     __tablename__ = "batch_plot_memberships"
 
     id = Column(Integer, primary_key=True, index=True)
-    batch_id = Column(Integer, ForeignKey("carbon_certification_batches.id"), nullable=False, index=True)
+    batch_id = Column(
+        Integer, ForeignKey("carbon_certification_batches.id"), nullable=False, index=True
+    )
     plot_id = Column(Integer, ForeignKey("plots.id"), nullable=False, index=True)
     carbon_sink_t = Column(Float, default=0.0)
     carbon_stock_start_t = Column(Float, default=0.0)

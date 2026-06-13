@@ -1,8 +1,8 @@
-from sqlalchemy.orm import Session
 from datetime import date
+
+from sqlalchemy.orm import Session
+
 from . import database as models
-from . import crud
-from .database import SessionLocal
 
 
 def init_seed_data(db: Session):
@@ -181,17 +181,19 @@ def init_seed_data(db: Session):
             age = year - start_year
             h = round(2.0 + age * 0.45 + (0 if age < 5 else (age - 5) * 0.1), 1)
             dbh = round(1.5 + age * 0.55, 1)
-            records.append(models.GrowthRecord(
-                plot_id=pid,
-                record_year=year,
-                mean_height_m=h,
-                mean_dbh_cm=dbh,
-                volume_per_ha_m3=round(vol, 2),
-                mortality_rate=round(0.03 - min(age, 40) * 0.0005, 4),
-                survey_date=date(year, 10, 20),
-                survey_method="每木检尺(10%样地)",
-                surveyors="场部技术股",
-            ))
+            records.append(
+                models.GrowthRecord(
+                    plot_id=pid,
+                    record_year=year,
+                    mean_height_m=h,
+                    mean_dbh_cm=dbh,
+                    volume_per_ha_m3=round(vol, 2),
+                    mortality_rate=round(0.03 - min(age, 40) * 0.0005, 4),
+                    survey_date=date(year, 10, 20),
+                    survey_method="每木检尺(10%样地)",
+                    surveyors="场部技术股",
+                )
+            )
         return records
 
     all_growth = []
@@ -219,7 +221,11 @@ def init_seed_data(db: Session):
             institution="青云山林场",
             specialty="杉木造林与森林经理",
             join_year=1952,
-            bio="新中国第一代务林人，参加过东北林区开发，后主动请缨到南方荒山。1958年率27名青年进驻青云山，吃住岩洞，手挖肩挑，用十年时间让万亩荒山披上绿装。常说：\"青山不老，我亦不老\"。",
+            bio=(
+                "新中国第一代务林人，参加过东北林区开发，后主动请缨到南方荒山。"
+                "1958年率27名青年进驻青云山，吃住岩洞，手挖肩挑，用十年时间让万亩"
+                "荒山披上绿装。常说：青山不老，我亦不老。"
+            ),
             avatar_color="#3d5a3d",
         ),
         models.Researcher(
@@ -241,7 +247,7 @@ def init_seed_data(db: Session):
             institution="绿水江林场",
             specialty="防护林营造与流域治理",
             join_year=1968,
-            bio="1975年绿水江洪水后，主动请缨负责西岸防护林带造林，带领500名群众奋战100天，完成3000多亩湿地松造林。被誉为\"绿水江边的女愚公\"。",
+            bio='1975年绿水江洪水后，主动请缨负责西岸防护林带造林，带领500名群众奋战100天，完成3000多亩湿地松造林。被誉为"绿水江边的女愚公"。',
             avatar_color="#556b2f",
         ),
         models.Researcher(
@@ -263,7 +269,7 @@ def init_seed_data(db: Session):
             institution="绿水江林场",
             specialty="次生林改培与多功能经营",
             join_year=1991,
-            bio="师承张绿原女士，将传统防护林理论与近自然经营结合，提出\"保土保水保生物多样性\"三保经营法，在长江中游推广50万亩。",
+            bio='师承张绿原女士，将传统防护林理论与近自然经营结合，提出"保土保水保生物多样性"三保经营法，在长江中游推广50万亩。',
             avatar_color="#698b69",
         ),
         models.Researcher(
@@ -274,7 +280,7 @@ def init_seed_data(db: Session):
             institution="省林业科学研究院",
             specialty="针阔混交林结构调控与碳汇功能",
             join_year=2003,
-            bio="陈守林先生孙女，北京林业大学博士毕业，留学美国后毅然回山。主持国家自然科学基金项目，提出\"结构-功能-生境\"三位一体森林经营理论。",
+            bio='陈守林先生孙女，北京林业大学博士毕业，留学美国后毅然回山。主持国家自然科学基金项目，提出"结构-功能-生境"三位一体森林经营理论。',
             avatar_color="#80a86a",
         ),
         models.Researcher(
@@ -285,7 +291,7 @@ def init_seed_data(db: Session):
             institution="翠竹峡实验林场、省林科院",
             specialty="阔叶树种选育与立地生态分类",
             join_year=2010,
-            bio="师从王青山教授，负责阔叶树良种选育，筛选出5个速生优质樟树家系、3个檫木无性系。首创\"精确立地+目标材种\"定向培育模式。",
+            bio='师从王青山教授，负责阔叶树良种选育，筛选出5个速生优质樟树家系、3个檫木无性系。首创"精确立地+目标材种"定向培育模式。',
             avatar_color="#90a955",
         ),
         models.Researcher(
@@ -296,7 +302,7 @@ def init_seed_data(db: Session):
             institution="绿水江林场",
             specialty="杨树工业用材林高效培育",
             join_year=2015,
-            bio="第四代务林人，南京林业大学博士，师从刘森林教授。将无人机、遥感、AI图像识别引入林场监测，是\"智慧林场\"建设的技术骨干。",
+            bio='第四代务林人，南京林业大学博士，师从刘森林教授。将无人机、遥感、AI图像识别引入林场监测，是"智慧林场"建设的技术骨干。',
             avatar_color="#a7c957",
         ),
         models.Researcher(
@@ -324,8 +330,8 @@ def init_seed_data(db: Session):
             end_year=1988,
             role="造林主持/技术负责人",
             breeding_work="从当地老林中选出12株杉木优树，采集种子进行育苗。",
-            management_work="制定\"春栽夏锄秋抚冬防\"四季管理法，亲自带队上山抚育。",
-            key_achievements="1985年全场率先郁闭成林，被林业部评为\"全国荒山造林样板\"。",
+            management_work='制定"春栽夏锄秋抚冬防"四季管理法，亲自带队上山抚育。',
+            key_achievements='1985年全场率先郁闭成林，被林业部评为"全国荒山造林样板"。',
             handover_notes="交棒李耕耘同志，重点关注优树后代生长表现。",
         ),
         models.StewardshipRecord(
@@ -361,7 +367,6 @@ def init_seed_data(db: Session):
             key_achievements="2025年：生物多样性指数提高30%，碳储量年均增加1.2tC/ha。",
             handover_notes=None,
         ),
-
         models.StewardshipRecord(
             plot_id=plot_codes["QY-B-017"],
             researcher_id=name_to_id["李耕耘"],
@@ -395,7 +400,6 @@ def init_seed_data(db: Session):
             key_achievements="构建第一张马尾松高密度遗传图谱，定位12个生长QTL。",
             handover_notes=None,
         ),
-
         models.StewardshipRecord(
             plot_id=plot_codes["LS-C-009"],
             researcher_id=name_to_id["张绿原"],
@@ -414,7 +418,7 @@ def init_seed_data(db: Session):
             end_year=2016,
             role="林分改培负责人",
             breeding_work="带状间伐后补植栓皮栎、白栎，形成松栎混交。",
-            management_work="\"三保经营法\"：保土保水保生物多样性，禁止皆伐。",
+            management_work='"三保经营法"：保土保水保生物多样性，禁止皆伐。',
             key_achievements="2015年评估：土壤侵蚀模数减少65%，林下维管植物增加120种。",
             handover_notes="交棒赵新生同志，引入智慧监测，精细化管理每一棵树。",
         ),
@@ -426,10 +430,9 @@ def init_seed_data(db: Session):
             role="智慧林场负责人",
             breeding_work="优树表型精准测定，建立树木生长-冠幅模型。",
             management_work="无人机激光雷达+样地实测，每木级碳储量动态监测。",
-            key_achievements="实现全场碳储量年变化估测精度95%以上，获\"全国智慧林场\"称号。",
+            key_achievements='实现全场碳储量年变化估测精度95%以上，获"全国智慧林场"称号。',
             handover_notes=None,
         ),
-
         models.StewardshipRecord(
             plot_id=plot_codes["QY-E-345"],
             researcher_id=name_to_id["陈晓苗"],
@@ -452,7 +455,6 @@ def init_seed_data(db: Session):
             key_achievements="建立3S技术支持下的森林碳汇动态评估系统。",
             handover_notes=None,
         ),
-
         models.StewardshipRecord(
             plot_id=plot_codes["QY-D-203"],
             researcher_id=name_to_id["王青山"],
@@ -475,7 +477,6 @@ def init_seed_data(db: Session):
             key_achievements="建立杉木三代育种群体300个基因型。",
             handover_notes=None,
         ),
-
         models.StewardshipRecord(
             plot_id=plot_codes["LS-F-128"],
             researcher_id=name_to_id["刘森林"],
@@ -498,7 +499,6 @@ def init_seed_data(db: Session):
             key_achievements="2023年该林分通过国家自愿减排CCER方法学备案预核查。",
             handover_notes=None,
         ),
-
         models.StewardshipRecord(
             plot_id=plot_codes["LS-G-256"],
             researcher_id=name_to_id["刘森林"],
@@ -521,7 +521,6 @@ def init_seed_data(db: Session):
             key_achievements="构建林场杨树短轮伐期全周期经营决策支持系统。",
             handover_notes=None,
         ),
-
         models.StewardshipRecord(
             plot_id=plot_codes["CZ-SH-033"],
             researcher_id=name_to_id["王青山"],
@@ -562,7 +561,7 @@ def init_seed_data(db: Session):
             end_year=None,
             role="立地分类主持人",
             breeding_work="筛选5个速生优质樟树家系、3个檫木无性系。",
-            management_work="\"精确立地+目标材种\"定向培育模式，每木级立地评价。",
+            management_work='"精确立地+目标材种"定向培育模式，每木级立地评价。',
             key_achievements="樟树优良家系材积超过对照32%，木材密度提高5%。",
             handover_notes=None,
         ),
@@ -593,6 +592,7 @@ def init_seed_data(db: Session):
     db.flush()
 
     from .crud import _normalize_stewardship_years
+
     all_plot_ids = [p.id for p in plots]
     for pid in all_plot_ids:
         _normalize_stewardship_years(db, pid)

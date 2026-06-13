@@ -13,15 +13,7 @@ import {
 } from "chart.js";
 import { Doughnut, Bar } from "react-chartjs-2";
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  ArcElement,
-  BarElement,
-  Title,
-  Tooltip,
-  Legend,
-);
+ChartJS.register(CategoryScale, LinearScale, ArcElement, BarElement, Title, Tooltip, Legend);
 
 export default function Summary() {
   const [byFarm, setByFarm] = useState([]);
@@ -44,8 +36,7 @@ export default function Summary() {
       .catch(console.error);
   }, []);
 
-  if (loading)
-    return <div className="py-20 text-center text-forest-500">加载中...</div>;
+  if (loading) return <div className="py-20 text-center text-forest-500">加载中...</div>;
 
   const speciesColors = [
     "#456d2e",
@@ -76,10 +67,7 @@ export default function Summary() {
 
   const farmBarData = {
     labels: byFarm.map((f) =>
-      f.farm_name
-        .replace("国营林场", "")
-        .replace("省级林场", "")
-        .replace("实验林场", ""),
+      f.farm_name.replace("国营林场", "").replace("省级林场", "").replace("实验林场", ""),
     ),
     datasets: [
       {
@@ -112,9 +100,7 @@ export default function Summary() {
       {
         label: "单位年均碳增汇 (tC/ha·年)",
         data: bySpecies.map((s) =>
-          s.total_area_hectare > 0
-            ? s.avg_annual_sink_t / Math.max(s.plot_count, 1)
-            : 0,
+          s.total_area_hectare > 0 ? s.avg_annual_sink_t / Math.max(s.plot_count, 1) : 0,
         ),
         backgroundColor: "rgba(56, 86, 39, 0.7)",
         borderRadius: 8,
@@ -131,9 +117,7 @@ export default function Summary() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <div className="bg-white rounded-2xl p-6 shadow-card border border-forest-50">
-          <h3 className="text-lg font-bold text-forest-900 mb-4">
-            🌳 按林场 · 碳汇对比
-          </h3>
+          <h3 className="text-lg font-bold text-forest-900 mb-4">🌳 按林场 · 碳汇对比</h3>
           <div className="h-[340px]">
             <Bar
               data={farmBarData}
@@ -187,9 +171,7 @@ export default function Summary() {
         </div>
 
         <div className="bg-white rounded-2xl p-6 shadow-card border border-forest-50">
-          <h3 className="text-lg font-bold text-forest-900 mb-4">
-            🌲 按树种 · 碳储量占比
-          </h3>
+          <h3 className="text-lg font-bold text-forest-900 mb-4">🌲 按树种 · 碳储量占比</h3>
           <div className="h-[340px] flex items-center justify-center">
             <Doughnut
               data={doughnutData}
@@ -219,9 +201,7 @@ export default function Summary() {
         </div>
 
         <div className="bg-white rounded-2xl p-6 shadow-card border border-forest-50">
-          <h3 className="text-lg font-bold text-forest-900 mb-4">
-            📊 树种 · 平均效率
-          </h3>
+          <h3 className="text-lg font-bold text-forest-900 mb-4">📊 树种 · 平均效率</h3>
           <div className="h-[340px]">
             <Bar
               data={speciesBarData}
@@ -256,9 +236,7 @@ export default function Summary() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <div className="bg-white rounded-2xl p-6 shadow-card border border-forest-50">
-          <h3 className="text-lg font-bold text-forest-900 mb-5">
-            🏞️ 林场维度汇总
-          </h3>
+          <h3 className="text-lg font-bold text-forest-900 mb-5">🏞️ 林场维度汇总</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -273,13 +251,8 @@ export default function Summary() {
               </thead>
               <tbody>
                 {byFarm.map((f) => (
-                  <tr
-                    key={f.farm_id}
-                    className="border-b border-forest-50 hover:bg-forest-50/40"
-                  >
-                    <td className="py-3 px-3 font-semibold text-forest-800">
-                      {f.farm_name}
-                    </td>
+                  <tr key={f.farm_id} className="border-b border-forest-50 hover:bg-forest-50/40">
+                    <td className="py-3 px-3 font-semibold text-forest-800">{f.farm_name}</td>
                     <td className="py-3 px-3 text-right">{f.plot_count}</td>
                     <td className="py-3 px-3 text-right text-wood-700">
                       {f.total_area_hectare.toFixed(1)}
@@ -305,9 +278,7 @@ export default function Summary() {
                     {byFarm.reduce((s, f) => s + f.plot_count, 0)}
                   </td>
                   <td className="py-3 px-3 text-right text-wood-700">
-                    {byFarm
-                      .reduce((s, f) => s + f.total_area_hectare, 0)
-                      .toFixed(1)}
+                    {byFarm.reduce((s, f) => s + f.total_area_hectare, 0).toFixed(1)}
                   </td>
                   <td className="py-3 px-3 text-right text-forest-800">
                     {byFarm
@@ -315,15 +286,12 @@ export default function Summary() {
                       .toLocaleString("zh-CN", { maximumFractionDigits: 0 })}
                   </td>
                   <td className="py-3 px-3 text-right text-emerald-700">
-                    {byFarm
-                      .reduce((s, f) => s + f.total_carbon_sink_t, 0)
-                      .toFixed(0)}
+                    {byFarm.reduce((s, f) => s + f.total_carbon_sink_t, 0).toFixed(0)}
                   </td>
                   <td className="py-3 px-3 text-right text-forest-600">
-                    {(
-                      byFarm.reduce((s, f) => s + f.avg_annual_sink_t, 0) /
-                      byFarm.length
-                    ).toFixed(1)}
+                    {(byFarm.reduce((s, f) => s + f.avg_annual_sink_t, 0) / byFarm.length).toFixed(
+                      1,
+                    )}
                   </td>
                 </tr>
               </tfoot>
@@ -332,9 +300,7 @@ export default function Summary() {
         </div>
 
         <div className="bg-white rounded-2xl p-6 shadow-card border border-forest-50">
-          <h3 className="text-lg font-bold text-forest-900 mb-5">
-            🌿 树种维度汇总
-          </h3>
+          <h3 className="text-lg font-bold text-forest-900 mb-5">🌿 树种维度汇总</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -353,9 +319,7 @@ export default function Summary() {
                     key={s.tree_species}
                     className="border-b border-forest-50 hover:bg-forest-50/40"
                   >
-                    <td className="py-3 px-3 font-semibold text-forest-800">
-                      {s.tree_species}
-                    </td>
+                    <td className="py-3 px-3 font-semibold text-forest-800">{s.tree_species}</td>
                     <td className="py-3 px-3 text-right">{s.plot_count}</td>
                     <td className="py-3 px-3 text-right text-wood-700">
                       {s.total_area_hectare.toFixed(1)}
@@ -379,13 +343,8 @@ export default function Summary() {
 
       <div className="bg-white rounded-2xl p-6 shadow-card border border-forest-50">
         <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
-          <h3 className="text-lg font-bold text-forest-900">
-            🗂️ 全部地块 · 核算一览表
-          </h3>
-          <Link
-            to="/plots"
-            className="text-sm text-forest-600 hover:text-forest-800 font-medium"
-          >
+          <h3 className="text-lg font-bold text-forest-900">🗂️ 全部地块 · 核算一览表</h3>
+          <Link to="/plots" className="text-sm text-forest-600 hover:text-forest-800 font-medium">
             查看地块详情 →
           </Link>
         </div>
@@ -407,26 +366,18 @@ export default function Summary() {
             </thead>
             <tbody>
               {allCarbon.map((p) => (
-                <tr
-                  key={p.plot_id}
-                  className="border-b border-forest-50 hover:bg-forest-50/40"
-                >
+                <tr key={p.plot_id} className="border-b border-forest-50 hover:bg-forest-50/40">
                   <td className="py-2.5 px-3">
                     <span className="text-xs px-2 py-0.5 rounded-full bg-forest-100 text-forest-700 font-mono">
                       {p.plot_code}
                     </span>
                   </td>
                   <td className="py-2.5 px-3 font-medium text-forest-900 whitespace-nowrap">
-                    <Link
-                      to={`/plots/${p.plot_id}`}
-                      className="hover:text-forest-600"
-                    >
+                    <Link to={`/plots/${p.plot_id}`} className="hover:text-forest-600">
                       {p.plot_name}
                     </Link>
                   </td>
-                  <td className="py-2.5 px-3 text-forest-600 whitespace-nowrap">
-                    {p.farm_name}
-                  </td>
+                  <td className="py-2.5 px-3 text-forest-600 whitespace-nowrap">{p.farm_name}</td>
                   <td className="py-2.5 px-3 whitespace-nowrap">
                     <span className="px-2 py-0.5 rounded-full bg-wood-100 text-wood-700 text-xs font-medium">
                       {p.tree_species}

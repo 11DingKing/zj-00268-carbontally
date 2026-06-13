@@ -1,15 +1,10 @@
+from typing import Dict, List, Optional, Tuple
+
 from sqlalchemy.orm import Session
-from typing import List, Optional, Dict, Tuple
+
 from . import database as models
 from . import schemas
-from .carbon_calc import (
-    calc_plot_carbon_series,
-    PlotCarbonSummary,
-    SPECIES_BEF,
-    get_species_params,
-    get_data_quality_summary,
-)
-from .carbon_calc import YearlyCarbonResult
+from .carbon_calc import SPECIES_BEF, calc_plot_carbon_series, get_data_quality_summary
 
 
 def get_farms(db: Session, skip: int = 0, limit: int = 100):
@@ -28,8 +23,13 @@ def create_farm(db: Session, farm: schemas.ForestFarmCreate):
     return db_farm
 
 
-def get_plots(db: Session, farm_id: Optional[int] = None, tree_species: Optional[str] = None,
-              skip: int = 0, limit: int = 200):
+def get_plots(
+    db: Session,
+    farm_id: Optional[int] = None,
+    tree_species: Optional[str] = None,
+    skip: int = 0,
+    limit: int = 200,
+):
     q = db.query(models.Plot)
     if farm_id:
         q = q.filter(models.Plot.farm_id == farm_id)
@@ -77,10 +77,14 @@ def get_growth_record(db: Session, record_id: int):
 
 
 def create_growth_record(db: Session, gr: schemas.GrowthRecordCreate):
-    existing = db.query(models.GrowthRecord).filter(
-        models.GrowthRecord.plot_id == gr.plot_id,
-        models.GrowthRecord.record_year == gr.record_year
-    ).first()
+    existing = (
+        db.query(models.GrowthRecord)
+        .filter(
+            models.GrowthRecord.plot_id == gr.plot_id,
+            models.GrowthRecord.record_year == gr.record_year,
+        )
+        .first()
+    )
     if existing:
         for field, value in gr.model_dump().items():
             if field != "plot_id" and field != "record_year":
@@ -142,7 +146,9 @@ def update_researcher(db: Session, researcher_id: int, r: schemas.ResearcherUpda
     return db_r
 
 
-def get_stewardships(db: Session, plot_id: Optional[int] = None, researcher_id: Optional[int] = None):
+def get_stewardships(
+    db: Session, plot_id: Optional[int] = None, researcher_id: Optional[int] = None
+):
     q = db.query(models.StewardshipRecord)
     if plot_id:
         q = q.filter(models.StewardshipRecord.plot_id == plot_id)
@@ -152,9 +158,7 @@ def get_stewardships(db: Session, plot_id: Optional[int] = None, researcher_id: 
 
 
 def _normalize_stewardship_years(db: Session, plot_id: int, exclude_id: Optional[int] = None):
-    records = db.query(models.StewardshipRecord).filter(
-        models.StewardshipRecord.plot_id == plot_id
-    )
+    records = db.query(models.StewardshipRecord).filter(models.StewardshipRecord.plot_id == plot_id)
     if exclude_id:
         records = records.filter(models.StewardshipRecord.id != exclude_id)
     records = records.order_by(models.StewardshipRecord.start_year).all()
@@ -224,9 +228,12 @@ def delete_stewardship(db: Session, sr_id: int):
 
 
 def _plot_growth_tuples(db: Session, plot: models.Plot) -> List[Tuple[int, float]]:
-    records = db.query(models.GrowthRecord).filter(
-        models.GrowthRecord.plot_id == plot.id
-    ).order_by(models.GrowthRecord.record_year).all()
+    records = (
+        db.query(models.GrowthRecord)
+        .filter(models.GrowthRecord.plot_id == plot.id)
+        .order_by(models.GrowthRecord.record_year)
+        .all()
+    )
     return [(r.record_year, r.volume_per_ha_m3) for r in records]
 
 
@@ -304,17 +311,23 @@ def summarize_by_farm(db: Session) -> List[Dict]:
         total_area = sum(p.area_hectare for p in farm_plots)
         total_stock = sum(r["total_carbon_stock_t"] for r in plot_results)
         total_sink = sum(r["total_carbon_sink_t"] for r in plot_results)
-        avg_sink = (sum(r["avg_annual_sink_t"] for r in plot_results) / len(plot_results)) if plot_results else 0
+        avg_sink = (
+            (sum(r["avg_annual_sink_t"] for r in plot_results) / len(plot_results))
+            if plot_results
+            else 0
+        )
 
-        summaries.append({
-            "farm_id": farm.id,
-            "farm_name": farm.name,
-            "plot_count": len(farm_plots),
-            "total_area_hectare": round(total_area, 4),
-            "total_carbon_stock_t": round(total_stock, 4),
-            "total_carbon_sink_t": round(total_sink, 4),
-            "avg_annual_sink_t": round(avg_sink, 4),
-        })
+        summaries.append(
+            {
+                "farm_id": farm.id,
+                "farm_name": farm.name,
+                "plot_count": len(farm_plots),
+                "total_area_hectare": round(total_area, 4),
+                "total_carbon_stock_t": round(total_stock, 4),
+                "total_carbon_sink_t": round(total_sink, 4),
+                "avg_annual_sink_t": round(avg_sink, 4),
+            }
+        )
     return summaries
 
 
@@ -332,16 +345,22 @@ def summarize_by_species(db: Session) -> List[Dict]:
         total_area = sum(p.area_hectare for p in species_plots)
         total_stock = sum(r["total_carbon_stock_t"] for r in plot_results)
         total_sink = sum(r["total_carbon_sink_t"] for r in plot_results)
-        avg_sink = (sum(r["avg_annual_sink_t"] for r in plot_results) / len(plot_results)) if plot_results else 0
+        avg_sink = (
+            (sum(r["avg_annual_sink_t"] for r in plot_results) / len(plot_results))
+            if plot_results
+            else 0
+        )
 
-        summaries.append({
-            "tree_species": species,
-            "plot_count": len(species_plots),
-            "total_area_hectare": round(total_area, 4),
-            "total_carbon_stock_t": round(total_stock, 4),
-            "total_carbon_sink_t": round(total_sink, 4),
-            "avg_annual_sink_t": round(avg_sink, 4),
-        })
+        summaries.append(
+            {
+                "tree_species": species,
+                "plot_count": len(species_plots),
+                "total_area_hectare": round(total_area, 4),
+                "total_carbon_stock_t": round(total_stock, 4),
+                "total_carbon_sink_t": round(total_sink, 4),
+                "avg_annual_sink_t": round(avg_sink, 4),
+            }
+        )
     summaries.sort(key=lambda x: x["total_carbon_stock_t"], reverse=True)
     return summaries
 
@@ -371,25 +390,27 @@ def get_plot_steward_timeline(db: Session, plot_id: int) -> Optional[Dict]:
                         handover_status = "contiguous"
                 else:
                     handover_status = "contiguous"
-            stewards_details.append({
-                "stewardship_id": sr.id,
-                "researcher_id": researcher.id,
-                "name": researcher.name,
-                "title": researcher.title,
-                "institution": researcher.institution,
-                "avatar_color": researcher.avatar_color,
-                "join_year": researcher.join_year,
-                "start_year": sr.start_year,
-                "end_year": sr.end_year,
-                "role": sr.role,
-                "breeding_work": sr.breeding_work,
-                "management_work": sr.management_work,
-                "key_achievements": sr.key_achievements,
-                "handover_notes": sr.handover_notes,
-                "generation_index": idx + 1,
-                "handover_status": handover_status,
-                "gap_years": max(gap_years, 0),
-            })
+            stewards_details.append(
+                {
+                    "stewardship_id": sr.id,
+                    "researcher_id": researcher.id,
+                    "name": researcher.name,
+                    "title": researcher.title,
+                    "institution": researcher.institution,
+                    "avatar_color": researcher.avatar_color,
+                    "join_year": researcher.join_year,
+                    "start_year": sr.start_year,
+                    "end_year": sr.end_year,
+                    "role": sr.role,
+                    "breeding_work": sr.breeding_work,
+                    "management_work": sr.management_work,
+                    "key_achievements": sr.key_achievements,
+                    "handover_notes": sr.handover_notes,
+                    "generation_index": idx + 1,
+                    "handover_status": handover_status,
+                    "gap_years": max(gap_years, 0),
+                }
+            )
     return {
         "plot_id": plot.id,
         "plot_code": plot.plot_code,
@@ -448,9 +469,11 @@ def _calc_plot_carbon_for_period(
 
 
 def _recalc_batch_totals(db: Session, batch: models.CarbonCertificationBatch):
-    memberships = db.query(models.BatchPlotMembership).filter(
-        models.BatchPlotMembership.batch_id == batch.id
-    ).all()
+    memberships = (
+        db.query(models.BatchPlotMembership)
+        .filter(models.BatchPlotMembership.batch_id == batch.id)
+        .all()
+    )
 
     total_carbon_sink = sum(m.carbon_sink_t for m in memberships)
     total_area = sum(m.area_hectare for m in memberships)
@@ -464,21 +487,29 @@ def _recalc_batch_totals(db: Session, batch: models.CarbonCertificationBatch):
 
 
 def get_batches(db: Session, skip: int = 0, limit: int = 100):
-    return db.query(models.CarbonCertificationBatch).order_by(
-        models.CarbonCertificationBatch.created_at.desc()
-    ).offset(skip).limit(limit).all()
+    return (
+        db.query(models.CarbonCertificationBatch)
+        .order_by(models.CarbonCertificationBatch.created_at.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
 
 
 def get_batch(db: Session, batch_id: int):
-    return db.query(models.CarbonCertificationBatch).filter(
-        models.CarbonCertificationBatch.id == batch_id
-    ).first()
+    return (
+        db.query(models.CarbonCertificationBatch)
+        .filter(models.CarbonCertificationBatch.id == batch_id)
+        .first()
+    )
 
 
 def get_batch_by_code(db: Session, batch_code: str):
-    return db.query(models.CarbonCertificationBatch).filter(
-        models.CarbonCertificationBatch.batch_code == batch_code
-    ).first()
+    return (
+        db.query(models.CarbonCertificationBatch)
+        .filter(models.CarbonCertificationBatch.batch_code == batch_code)
+        .first()
+    )
 
 
 def create_batch(db: Session, batch_data: schemas.CarbonCertificationBatchCreate):
@@ -530,9 +561,11 @@ def update_batch(db: Session, batch_id: int, batch_update: schemas.CarbonCertifi
         setattr(db_batch, field, value)
 
     if start_year_changed or end_year_changed:
-        memberships = db.query(models.BatchPlotMembership).filter(
-            models.BatchPlotMembership.batch_id == batch_id
-        ).all()
+        memberships = (
+            db.query(models.BatchPlotMembership)
+            .filter(models.BatchPlotMembership.batch_id == batch_id)
+            .all()
+        )
         for m in memberships:
             plot = get_plot(db, m.plot_id)
             if plot:
@@ -560,28 +593,32 @@ def delete_batch(db: Session, batch_id: int):
 
 
 def get_batch_memberships(db: Session, batch_id: int) -> List[Dict]:
-    memberships = db.query(models.BatchPlotMembership).filter(
-        models.BatchPlotMembership.batch_id == batch_id
-    ).all()
+    memberships = (
+        db.query(models.BatchPlotMembership)
+        .filter(models.BatchPlotMembership.batch_id == batch_id)
+        .all()
+    )
 
     result = []
     for m in memberships:
         plot = get_plot(db, m.plot_id)
         farm = get_farm(db, plot.farm_id) if plot else None
-        result.append({
-            "id": m.id,
-            "plot_id": m.plot_id,
-            "plot_code": plot.plot_code if plot else "",
-            "plot_name": plot.plot_name if plot else "",
-            "tree_species": plot.tree_species if plot else "",
-            "farm_name": farm.name if farm else "",
-            "area_hectare": m.area_hectare,
-            "planting_year": plot.planting_year if plot else 0,
-            "carbon_sink_t": m.carbon_sink_t,
-            "carbon_stock_start_t": m.carbon_stock_start_t,
-            "carbon_stock_end_t": m.carbon_stock_end_t,
-            "added_at": m.added_at,
-        })
+        result.append(
+            {
+                "id": m.id,
+                "plot_id": m.plot_id,
+                "plot_code": plot.plot_code if plot else "",
+                "plot_name": plot.plot_name if plot else "",
+                "tree_species": plot.tree_species if plot else "",
+                "farm_name": farm.name if farm else "",
+                "area_hectare": m.area_hectare,
+                "planting_year": plot.planting_year if plot else 0,
+                "carbon_sink_t": m.carbon_sink_t,
+                "carbon_stock_start_t": m.carbon_stock_start_t,
+                "carbon_stock_end_t": m.carbon_stock_end_t,
+                "added_at": m.added_at,
+            }
+        )
     return result
 
 
@@ -591,9 +628,10 @@ def add_plots_to_batch(db: Session, batch_id: int, plot_ids: List[int]):
         return None
 
     existing_plot_ids = {
-        m.plot_id for m in db.query(models.BatchPlotMembership).filter(
-            models.BatchPlotMembership.batch_id == batch_id
-        ).all()
+        m.plot_id
+        for m in db.query(models.BatchPlotMembership)
+        .filter(models.BatchPlotMembership.batch_id == batch_id)
+        .all()
     }
 
     added_count = 0
@@ -629,10 +667,14 @@ def remove_plots_from_batch(db: Session, batch_id: int, plot_ids: List[int]):
     if not db_batch:
         return None
 
-    removed = db.query(models.BatchPlotMembership).filter(
-        models.BatchPlotMembership.batch_id == batch_id,
-        models.BatchPlotMembership.plot_id.in_(plot_ids),
-    ).delete(synchronize_session=False)
+    removed = (
+        db.query(models.BatchPlotMembership)
+        .filter(
+            models.BatchPlotMembership.batch_id == batch_id,
+            models.BatchPlotMembership.plot_id.in_(plot_ids),
+        )
+        .delete(synchronize_session=False)
+    )
 
     db.flush()
     _recalc_batch_totals(db, db_batch)

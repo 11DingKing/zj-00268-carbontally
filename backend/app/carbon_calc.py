@@ -1,7 +1,8 @@
-from typing import List, Dict, Optional, Tuple
-from pydantic import BaseModel
 from dataclasses import dataclass
 from enum import Enum
+from typing import Dict, List, Optional, Tuple
+
+from pydantic import BaseModel
 
 
 class DataQuality(str, Enum):
@@ -12,21 +13,96 @@ class DataQuality(str, Enum):
 
 
 SPECIES_BEF = {
-    "杉木": {"bef": 0.65, "carbon_fraction": 0.5, "root_to_shoot": 0.22, "name": "杉木 (Cunninghamia lanceolata)"},
-    "马尾松": {"bef": 0.58, "carbon_fraction": 0.5, "root_to_shoot": 0.24, "name": "马尾松 (Pinus massoniana)"},
-    "湿地松": {"bef": 0.55, "carbon_fraction": 0.5, "root_to_shoot": 0.23, "name": "湿地松 (Pinus elliottii)"},
-    "火炬松": {"bef": 0.56, "carbon_fraction": 0.5, "root_to_shoot": 0.24, "name": "火炬松 (Pinus taeda)"},
-    "黑松": {"bef": 0.52, "carbon_fraction": 0.5, "root_to_shoot": 0.23, "name": "黑松 (Pinus thunbergii)"},
-    "水杉": {"bef": 0.50, "carbon_fraction": 0.5, "root_to_shoot": 0.22, "name": "水杉 (Metasequoia glyptostroboides)"},
-    "杨树": {"bef": 0.48, "carbon_fraction": 0.5, "root_to_shoot": 0.20, "name": "杨树 (Populus spp.)"},
-    "柳树": {"bef": 0.47, "carbon_fraction": 0.5, "root_to_shoot": 0.21, "name": "柳树 (Salix spp.)"},
-    "桉树": {"bef": 0.50, "carbon_fraction": 0.5, "root_to_shoot": 0.23, "name": "桉树 (Eucalyptus spp.)"},
-    "樟树": {"bef": 0.53, "carbon_fraction": 0.5, "root_to_shoot": 0.24, "name": "樟树 (Cinnamomum camphora)"},
-    "檫木": {"bef": 0.54, "carbon_fraction": 0.5, "root_to_shoot": 0.24, "name": "檫木 (Sassafras tzumu)"},
-    "栎类": {"bef": 0.58, "carbon_fraction": 0.5, "root_to_shoot": 0.26, "name": "栎类 (Quercus spp.)"},
-    "木荷": {"bef": 0.55, "carbon_fraction": 0.5, "root_to_shoot": 0.25, "name": "木荷 (Schima superba)"},
-    "枫香": {"bef": 0.54, "carbon_fraction": 0.5, "root_to_shoot": 0.25, "name": "枫香 (Liquidambar formosana)"},
-    "相思树": {"bef": 0.52, "carbon_fraction": 0.5, "root_to_shoot": 0.23, "name": "相思树 (Acacia spp.)"},
+    "杉木": {
+        "bef": 0.65,
+        "carbon_fraction": 0.5,
+        "root_to_shoot": 0.22,
+        "name": "杉木 (Cunninghamia lanceolata)",
+    },
+    "马尾松": {
+        "bef": 0.58,
+        "carbon_fraction": 0.5,
+        "root_to_shoot": 0.24,
+        "name": "马尾松 (Pinus massoniana)",
+    },
+    "湿地松": {
+        "bef": 0.55,
+        "carbon_fraction": 0.5,
+        "root_to_shoot": 0.23,
+        "name": "湿地松 (Pinus elliottii)",
+    },
+    "火炬松": {
+        "bef": 0.56,
+        "carbon_fraction": 0.5,
+        "root_to_shoot": 0.24,
+        "name": "火炬松 (Pinus taeda)",
+    },
+    "黑松": {
+        "bef": 0.52,
+        "carbon_fraction": 0.5,
+        "root_to_shoot": 0.23,
+        "name": "黑松 (Pinus thunbergii)",
+    },
+    "水杉": {
+        "bef": 0.50,
+        "carbon_fraction": 0.5,
+        "root_to_shoot": 0.22,
+        "name": "水杉 (Metasequoia glyptostroboides)",
+    },
+    "杨树": {
+        "bef": 0.48,
+        "carbon_fraction": 0.5,
+        "root_to_shoot": 0.20,
+        "name": "杨树 (Populus spp.)",
+    },
+    "柳树": {
+        "bef": 0.47,
+        "carbon_fraction": 0.5,
+        "root_to_shoot": 0.21,
+        "name": "柳树 (Salix spp.)",
+    },
+    "桉树": {
+        "bef": 0.50,
+        "carbon_fraction": 0.5,
+        "root_to_shoot": 0.23,
+        "name": "桉树 (Eucalyptus spp.)",
+    },
+    "樟树": {
+        "bef": 0.53,
+        "carbon_fraction": 0.5,
+        "root_to_shoot": 0.24,
+        "name": "樟树 (Cinnamomum camphora)",
+    },
+    "檫木": {
+        "bef": 0.54,
+        "carbon_fraction": 0.5,
+        "root_to_shoot": 0.24,
+        "name": "檫木 (Sassafras tzumu)",
+    },
+    "栎类": {
+        "bef": 0.58,
+        "carbon_fraction": 0.5,
+        "root_to_shoot": 0.26,
+        "name": "栎类 (Quercus spp.)",
+    },
+    "木荷": {
+        "bef": 0.55,
+        "carbon_fraction": 0.5,
+        "root_to_shoot": 0.25,
+        "name": "木荷 (Schima superba)",
+    },
+    "枫香": {
+        "bef": 0.54,
+        "carbon_fraction": 0.5,
+        "root_to_shoot": 0.25,
+        "name": "枫香 (Liquidambar formosana)",
+    },
+    "相思树": {
+        "bef": 0.52,
+        "carbon_fraction": 0.5,
+        "root_to_shoot": 0.23,
+        "name": "相思树 (Acacia spp.)",
+    },
     "阔叶混交": {"bef": 0.55, "carbon_fraction": 0.5, "root_to_shoot": 0.25, "name": "阔叶混交林"},
     "针阔混交": {"bef": 0.56, "carbon_fraction": 0.5, "root_to_shoot": 0.24, "name": "针阔混交林"},
     "松柏混交": {"bef": 0.55, "carbon_fraction": 0.5, "root_to_shoot": 0.24, "name": "松柏混交林"},
@@ -132,7 +208,10 @@ def sanitize_and_interpolate_growth(
             if decline_rate > max_decline_rate:
                 is_anomaly[i] = True
 
-    corrected = [GrowthDataPoint(year=p.year, volume_per_ha=p.volume_per_ha, data_quality=p.data_quality) for p in measured_points]
+    corrected = [
+        GrowthDataPoint(year=p.year, volume_per_ha=p.volume_per_ha, data_quality=p.data_quality)
+        for p in measured_points
+    ]
     for i in range(n):
         if is_anomaly[i]:
             left_idx = i - 1
@@ -160,7 +239,9 @@ def sanitize_and_interpolate_growth(
             elif right_idx < n:
                 avg_growth_rate = 0.05
                 years = measured_points[right_idx].year - corrected[i].year
-                est_vol = measured_points[right_idx].volume_per_ha / ((1 + avg_growth_rate) ** years)
+                est_vol = measured_points[right_idx].volume_per_ha / (
+                    (1 + avg_growth_rate) ** years
+                )
                 corrected[i].volume_per_ha = round(est_vol, 4)
                 corrected[i].data_quality = DataQuality.CORRECTED.value
 
@@ -229,9 +310,13 @@ def calc_plot_carbon_series(
 def get_data_quality_summary(yearly_results: List[YearlyCarbonResult]) -> Dict:
     total = len(yearly_results)
     measured = sum(1 for y in yearly_results if y.data_quality == DataQuality.MEASURED.value)
-    interpolated = sum(1 for y in yearly_results if y.data_quality == DataQuality.INTERPOLATED.value)
+    interpolated = sum(
+        1 for y in yearly_results if y.data_quality == DataQuality.INTERPOLATED.value
+    )
     corrected = sum(1 for y in yearly_results if y.data_quality == DataQuality.CORRECTED.value)
-    extrapolated = sum(1 for y in yearly_results if y.data_quality == DataQuality.EXTRAPOLATED.value)
+    extrapolated = sum(
+        1 for y in yearly_results if y.data_quality == DataQuality.EXTRAPOLATED.value
+    )
 
     return {
         "total_years": total,

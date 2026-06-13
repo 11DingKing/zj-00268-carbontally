@@ -47,8 +47,8 @@ function HandoverBridge({ current, nextS }) {
           <span className="font-semibold">⚠ 年份空档</span>
           <span>
             {current.end_year + 1}
-            {current.gap_years > 1 ? `—${nextS.start_year - 1}` : ""}年无人认领
-            （空{current.gap_years}年）
+            {current.gap_years > 1 ? `—${nextS.start_year - 1}` : ""}年无人认领 （空
+            {current.gap_years}年）
           </span>
         </div>
       </div>
@@ -90,9 +90,7 @@ export default function Stewardship() {
 
   useEffect(() => {
     if (plots.length === 0) return;
-    const ids = selectedPlotId
-      ? [Number(selectedPlotId)]
-      : plots.map((p) => p.id);
+    const ids = selectedPlotId ? [Number(selectedPlotId)] : plots.map((p) => p.id);
     Promise.all(ids.map((id) => api.get(`/plots/${id}/stewardship-timeline`)))
       .then((rs) => {
         const data = rs.map((r) => r.data).filter(Boolean);
@@ -110,58 +108,44 @@ export default function Stewardship() {
           (s) =>
             s.name.includes(researcherFilter) ||
             (s.role && s.role.includes(researcherFilter)) ||
-            (s.key_achievements &&
-              s.key_achievements.includes(researcherFilter)),
+            (s.key_achievements && s.key_achievements.includes(researcherFilter)),
         ),
       }))
       .filter((t) => t.stewards.length > 0);
   }, [timelines, researcherFilter]);
 
   const totalStints = timelines.reduce((s, t) => s + t.stewards.length, 0);
-  const uniqueResearchers = new Set(
-    timelines.flatMap((t) => t.stewards.map((s) => s.name)),
-  ).size;
+  const uniqueResearchers = new Set(timelines.flatMap((t) => t.stewards.map((s) => s.name))).size;
   const totalGapCount = timelines.reduce(
-    (s, t) =>
-      s + t.stewards.filter((st) => st.handover_status === "gap").length,
+    (s, t) => s + t.stewards.filter((st) => st.handover_status === "gap").length,
     0,
   );
   const totalOverlapCount = timelines.reduce(
-    (s, t) =>
-      s + t.stewards.filter((st) => st.handover_status === "overlap").length,
+    (s, t) => s + t.stewards.filter((st) => st.handover_status === "overlap").length,
     0,
   );
 
-  if (loading)
-    return <div className="py-20 text-center text-forest-500">加载中...</div>;
+  if (loading) return <div className="py-20 text-center text-forest-500">加载中...</div>;
 
   const allContiguous = totalGapCount === 0 && totalOverlapCount === 0;
 
   return (
     <div>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-forest-900 mb-2">
-          守护者代际台账
-        </h1>
+        <h1 className="text-3xl font-bold text-forest-900 mb-2">守护者代际台账</h1>
         <p className="text-forest-600">
           记录了 {uniqueResearchers} 位守绿人，在{" "}
-          {timelines.filter((t) => t.stewards.length > 0).length} 片林地上完成了{" "}
-          {totalStints} 次接力。
+          {timelines.filter((t) => t.stewards.length > 0).length} 片林地上完成了 {totalStints}{" "}
+          次接力。
           {allContiguous ? (
-            <span className="ml-2 text-emerald-600">
-              ✅ 全部代际首尾衔接，无空档无重叠
-            </span>
+            <span className="ml-2 text-emerald-600">✅ 全部代际首尾衔接，无空档无重叠</span>
           ) : (
             <>
               {totalGapCount > 0 && (
-                <span className="ml-2 text-red-500">
-                  ⚠ {totalGapCount} 处年份空档
-                </span>
+                <span className="ml-2 text-red-500">⚠ {totalGapCount} 处年份空档</span>
               )}
               {totalOverlapCount > 0 && (
-                <span className="ml-2 text-orange-500">
-                  ⚠ {totalOverlapCount} 处年份重叠
-                </span>
+                <span className="ml-2 text-orange-500">⚠ {totalOverlapCount} 处年份重叠</span>
               )}
             </>
           )}
@@ -176,11 +160,7 @@ export default function Stewardship() {
         />
         <StatCard label="科研人员" value={uniqueResearchers} icon="👥" />
         <StatCard label="接力次数" value={totalStints} icon="🤝" />
-        <StatCard
-          label="最长接力代数"
-          value={maxGeneration(timelines)}
-          icon="🌳"
-        />
+        <StatCard label="最长接力代数" value={maxGeneration(timelines)} icon="🌳" />
       </div>
 
       <div className="bg-white rounded-2xl p-5 shadow-card border border-forest-50 mb-6 flex flex-wrap items-center gap-4">
@@ -218,18 +198,11 @@ export default function Stewardship() {
           </div>
         )}
         {filteredTimelines.map((t) => {
-          const generationSet = new Set(
-            t.stewards.map((s) => s.generation_index),
-          );
+          const generationSet = new Set(t.stewards.map((s) => s.generation_index));
           const generationBadges = [...generationSet].sort((a, b) => a - b);
-          const plotGaps = t.stewards.filter(
-            (s) => s.handover_status === "gap",
-          ).length;
-          const plotOverlaps = t.stewards.filter(
-            (s) => s.handover_status === "overlap",
-          ).length;
-          const plotContiguous =
-            plotGaps === 0 && plotOverlaps === 0 && t.stewards.length > 1;
+          const plotGaps = t.stewards.filter((s) => s.handover_status === "gap").length;
+          const plotOverlaps = t.stewards.filter((s) => s.handover_status === "overlap").length;
+          const plotContiguous = plotGaps === 0 && plotOverlaps === 0 && t.stewards.length > 1;
           return (
             <div
               key={t.plot_id}
@@ -264,8 +237,7 @@ export default function Stewardship() {
                     )}
                   </div>
                   <div className="text-sm text-forest-600 mb-2">
-                    {t.farm_name} · {t.tree_species} · {t.planting_year}年造 ·{" "}
-                    {t.area_hectare}公顷
+                    {t.farm_name} · {t.tree_species} · {t.planting_year}年造 · {t.area_hectare}公顷
                   </div>
                   <div className="flex gap-1.5 flex-wrap">
                     {generationBadges.map((gi) => {
@@ -323,9 +295,7 @@ export default function Stewardship() {
                                     <span className="text-lg font-bold text-forest-900">
                                       {s.name}
                                     </span>
-                                    <span
-                                      className={`generation-badge ${gen.color}`}
-                                    >
+                                    <span className={`generation-badge ${gen.color}`}>
                                       {gen.name}
                                     </span>
                                   </div>
@@ -383,7 +353,7 @@ export default function Stewardship() {
                                     📜 交接寄语（→ {nextS.name}）
                                   </div>
                                   <div className="text-wood-900/80 leading-relaxed italic">
-                                    "{s.handover_notes}"
+                                    &ldquo;{s.handover_notes}&rdquo;
                                   </div>
                                 </div>
                               )}
